@@ -216,6 +216,61 @@
   .foot-in nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:8px 10px;min-height:36px;display:inline-flex;align-items:center}
   .foot-in nav a:hover{color:#fff}
 
+  /* Especificação do aplicativo (modal) */
+  .spec-overlay{position:fixed;inset:0;z-index:80;background:rgba(2,8,26,.8);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:22px 14px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .spec-overlay.open{display:flex}
+  .spec-sheet{background:var(--bg-soft);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:20px;box-shadow:var(--shadow);width:100%;max-width:640px;padding:26px 24px 24px;margin:auto 0}
+  .spec-sheet h3{margin:0 0 6px;font-size:1.45rem;font-weight:900;line-height:1.2}
+  .spec-sheet .spec-intro{margin:0 0 20px;color:var(--muted);font-size:.96rem}
+  .spec-field{margin-bottom:20px}
+  .spec-field>label,.spec-field>span.spec-label{display:block;font-weight:800;font-size:.98rem;margin-bottom:9px}
+  .spec-model{display:flex;gap:14px;align-items:center}
+  .spec-thumb{position:relative;width:148px;flex:none;aspect-ratio:16/9;background:#02081a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .spec-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .spec-model select{flex:1;min-width:0;width:100%}
+  .spec-sheet select,.spec-sheet input[type="text"]{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:1rem;font-weight:600;padding:13px 14px;min-height:50px;width:100%}
+  .spec-sheet select:focus,.spec-sheet input[type="text"]:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .spec-sheet input.invalid{border-color:#f97066}
+  .spec-error{display:none;color:#f97066;font-size:.88rem;font-weight:700;margin-top:7px}
+  .spec-error.show{display:block}
+  .spec-logo{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px dashed var(--gold);border-radius:12px;padding:13px 15px;color:var(--muted);font-size:.93rem}
+  .spec-logo svg{width:21px;height:21px;flex:none;color:var(--gold);margin-top:1px}
+  .spec-logo b{color:var(--ink)}
+  .swatches{display:flex;flex-wrap:wrap;gap:9px}
+  .swatch{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.28);cursor:pointer;padding:0;position:relative;flex:none}
+  .swatch.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.45)}
+  .swatch.sel::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:1rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  .swatch-name{margin-top:8px;color:var(--muted);font-size:.9rem;font-weight:600}
+  .swatch-name b{color:var(--ink)}
+  .access-opt{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:15px 16px;cursor:pointer;margin-bottom:10px}
+  .access-opt:last-child{margin-bottom:0}
+  .access-opt.sel{border-color:var(--gold);background:var(--surface-2)}
+  .access-opt input{width:21px;height:21px;flex:none;margin:2px 0 0;accent-color:var(--gold)}
+  .access-opt b{display:block;font-size:1.02rem}
+  .access-opt b .rec{background:var(--gold);color:#231a00;font-size:.68rem;font-weight:900;letter-spacing:.06em;padding:2px 9px;border-radius:99px;vertical-align:2px;margin-left:6px;white-space:nowrap}
+  .access-opt span{color:var(--muted);font-size:.93rem}
+  .seg{display:flex;gap:10px}
+  .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-weight:800;min-height:50px}
+  .seg label.sel{border-color:var(--gold);background:var(--surface-2)}
+  .seg input{width:19px;height:19px;accent-color:var(--gold);margin:0}
+  .model .thumb{cursor:pointer}
+  .model .thumb:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+  .thumb-view{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(2,8,26,.85);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.04em;padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
+  .preview-sheet{max-width:760px}
+  .preview-visual{position:relative;aspect-ratio:16/9;background:#02081a;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+  .preview-visual img{width:100%;height:100%;object-fit:cover;display:block}
+  .preview-sheet h3{font-size:1.6rem}
+  .preview-desc{margin:0 0 12px;color:var(--muted);font-size:1.02rem}
+  .preview-note{margin:0;color:var(--muted);font-size:.93rem}
+  .preview-note b{color:var(--gold)}
+  .spec-actions{display:grid;gap:10px;margin-top:24px}
+  .spec-actions .btn{width:100%}
+  @media(max-width:480px){
+    .spec-sheet{padding:22px 16px 18px}
+    .spec-model{flex-direction:column;align-items:stretch}
+    .spec-thumb{width:100%}
+  }
+
   .fab{position:fixed;right:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.5);text-decoration:none;
     bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .fab svg{width:30px;height:30px;color:var(--wa-ink)}
@@ -391,7 +446,7 @@
 
     <div class="catalog" id="modelos">
       <h3>Catálogo de modelos de aplicativo</h3>
-      <p class="cat-sub">Escolha o modelo do seu aplicativo e peça pelo WhatsApp: toque em <b style="color:var(--ink)">“Quero este modelo”</b> e a mensagem já vai pronta com o nome do modelo que você escolheu.</p>
+      <p class="cat-sub">Toque em um modelo para <b style="color:var(--ink)">ver como o aplicativo é por dentro</b>. Gostou? Toque em “Quero este modelo”, preencha a especificação (nome do app, cores e tipo de acesso) e ela chega pronta no nosso WhatsApp.</p>
 
       <div class="models">
         <article class="model">
@@ -413,7 +468,7 @@
           <div class="model-body">
             <h4>Norte TV</h4>
             <p>Azul-marinho e dourado, com os canais em destaque.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Norte%20TV.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -430,7 +485,7 @@
           <div class="model-body">
             <h4>NTv Futebol — Jogos de Hoje</h4>
             <p>Foco total nos jogos do dia, com horários na tela.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20NTv%20Futebol%20%E2%80%94%20Jogos%20de%20Hoje.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -442,7 +497,7 @@
           <div class="model-body">
             <h4>Estilo VU Player Pro</h4>
             <p>Roxo escuro, com prévia do canal e favoritos.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Estilo%20VU%20Player%20Pro.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -454,7 +509,7 @@
           <div class="model-body">
             <h4>Estilo IBO Revenda</h4>
             <p>Blocos azuis grandes e menu bem direto.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Estilo%20IBO%20Revenda.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -466,7 +521,7 @@
           <div class="model-body">
             <h4>Estilo Max Player</h4>
             <p>Cartões coloridos grandes e bem visíveis.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Estilo%20Max%20Player.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -478,7 +533,7 @@
           <div class="model-body">
             <h4>Modelo Azul Clássico</h4>
             <p>Azul clássico, com o menu em grade simples.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Modelo%20Azul%20Cl%C3%A1ssico.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -490,7 +545,7 @@
           <div class="model-body">
             <h4>Modelo Colorido</h4>
             <p>Cartões bem coloridos e informações na tela.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Modelo%20Colorido.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
 
@@ -512,7 +567,7 @@
           <div class="model-body">
             <h4>Moderno</h4>
             <p>Visual limpo, com banner e fileiras de conteúdo.</p>
-            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20da%20Norte%20Tech%20e%20quero%20um%20aplicativo%20no%20modelo%20Moderno.">Quero este modelo</a>
+            <button type="button" class="btn btn-wa btn-sm spec-open">Quero este modelo</button>
           </div>
         </article>
       </div>
@@ -645,9 +700,309 @@
   </div>
 </footer>
 
+<div class="spec-overlay" id="previewOverlay">
+  <div class="spec-sheet preview-sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="preview-visual" id="previewVisual" aria-hidden="true"></div>
+    <h3 id="previewTitle"></h3>
+    <p class="preview-desc" id="previewDesc"></p>
+    <p class="preview-note">Assim fica a tela inicial do seu aplicativo, com a sua logo e as suas cores. O acesso pode ser <b>pelo painel</b> (você cadastra suas DNS no painel e o cliente final só usa login e senha) ou universal — você escolhe na especificação.</p>
+    <div class="spec-actions">
+      <button type="button" class="btn btn-wa" id="previewWant">Quero este modelo</button>
+      <button type="button" class="btn btn-ghost" id="previewBack">Voltar ao catálogo</button>
+    </div>
+  </div>
+</div>
+
+<div class="spec-overlay" id="specOverlay">
+  <div class="spec-sheet" role="dialog" aria-modal="true" aria-labelledby="specTitle">
+    <h3 id="specTitle">Especificação do aplicativo</h3>
+    <p class="spec-intro">Preencha como você quer o seu aplicativo. Ao enviar, a especificação chega pronta no nosso WhatsApp.</p>
+
+    <div class="spec-field">
+      <label for="specModel">Modelo escolhido</label>
+      <div class="spec-model">
+        <div class="spec-thumb" id="specThumb" aria-hidden="true"></div>
+        <select id="specModel"></select>
+      </div>
+    </div>
+
+    <div class="spec-field">
+      <label for="specName">Nome do aplicativo</label>
+      <input type="text" id="specName" placeholder="Ex.: Minha TV Play" autocomplete="off" maxlength="60" />
+      <p class="spec-error" id="specNameError">Digite o nome do aplicativo para continuar.</p>
+    </div>
+
+    <div class="spec-field">
+      <span class="spec-label">Logo do aplicativo</span>
+      <div class="spec-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <div><b>A logo você envia em seguida, no WhatsApp.</b> Depois de enviar a especificação, anexe a imagem da logo na conversa — ela também vira o ícone do app no celular e na TV.</div>
+      </div>
+    </div>
+
+    <div class="spec-field">
+      <span class="spec-label" id="specMainColorLabel">Cor principal</span>
+      <div class="swatches" id="specMainColors" role="group" aria-labelledby="specMainColorLabel"></div>
+      <p class="swatch-name" id="specMainColorName"></p>
+    </div>
+
+    <div class="spec-field">
+      <span class="spec-label" id="specBgColorLabel">Cor de fundo</span>
+      <div class="swatches" id="specBgColors" role="group" aria-labelledby="specBgColorLabel"></div>
+      <p class="swatch-name" id="specBgColorName"></p>
+    </div>
+
+    <div class="spec-field">
+      <span class="spec-label">Tipo de acesso</span>
+      <label class="access-opt sel" id="accessPanelOpt">
+        <input type="radio" name="specAccess" value="painel" checked />
+        <span><b>Pelo painel<span class="rec">RECOMENDADO</span></b>
+        <span>Você cadastra as suas DNS no painel (até 5 DNS) e o cliente final só digita <b style="color:var(--ink)">login e senha</b> no aplicativo. Se precisar trocar o DNS depois, troca no painel — sem atualizar o app.</span></span>
+      </label>
+      <label class="access-opt" id="accessUniversalOpt">
+        <input type="radio" name="specAccess" value="universal" />
+        <span><b>Universal (DNS no app)</b>
+        <span>O cliente final digita usuário, senha e DNS direto no aplicativo, toda vez que for entrar.</span></span>
+      </label>
+    </div>
+
+    <div class="spec-field" id="specBannerField">
+      <span class="spec-label">Banner automático</span>
+      <div class="seg" role="group" aria-label="Banner automático">
+        <label class="sel"><input type="radio" name="specBanner" value="Sim" checked /> Sim</label>
+        <label><input type="radio" name="specBanner" value="Não" /> Não</label>
+      </div>
+    </div>
+
+    <div class="spec-actions">
+      <button type="button" class="btn btn-wa" id="specSend">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
+        Enviar especificação no WhatsApp
+      </button>
+      <button type="button" class="btn btn-ghost" id="specCancel">Cancelar e voltar ao catálogo</button>
+    </div>
+  </div>
+</div>
+
 <a class="fab" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Norte%20TV%20e%20quero%20mais%20informa%C3%A7%C3%B5es.">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
 </a>
 
+<script>
+(function(){
+  var overlay=document.getElementById('specOverlay');
+  var modelSelect=document.getElementById('specModel');
+  var thumbBox=document.getElementById('specThumb');
+  var nameInput=document.getElementById('specName');
+  var nameError=document.getElementById('specNameError');
+  var bannerField=document.getElementById('specBannerField');
+  var lastFocus=null;
+
+  // Modelos do catálogo (na ordem dos cartões) e quais aceitam banner automático
+  var cards=Array.prototype.slice.call(document.querySelectorAll('.models .model'));
+  var bannerModels={'Norte TV':true,'Estilo Max Player':true,'Modelo Colorido':true,'Moderno':true};
+  var models=cards.map(function(card){
+    return {
+      name:card.querySelector('h4').textContent.trim(),
+      desc:card.querySelector('.model-body p').textContent.trim(),
+      thumb:card.querySelector('.thumb'),
+      // Foto grande da prévia: quando houver, basta pôr data-preview="assets/foto.jpg" no cartão do modelo
+      previewImg:card.getAttribute('data-preview')||''
+    };
+  });
+  models.forEach(function(m,i){
+    var opt=document.createElement('option');
+    opt.value=i; opt.textContent=m.name;
+    modelSelect.appendChild(opt);
+  });
+
+  function currentModel(){return models[Number(modelSelect.value)]||models[0];}
+  function refreshModel(){
+    var m=currentModel();
+    if(m)fillVisual(thumbBox,m);
+    bannerField.style.display=(m&&bannerModels[m.name])?'':'none';
+  }
+  modelSelect.addEventListener('change',refreshModel);
+
+  // Paletas de cores
+  var mainColors=[
+    {name:'Azul',hex:'#0f6ae0'},{name:'Azul claro',hex:'#3d9bff'},
+    {name:'Dourado',hex:'#f2c14e'},{name:'Verde',hex:'#1eb85c'},
+    {name:'Vermelho',hex:'#d92d20'},{name:'Laranja',hex:'#f97316'},
+    {name:'Roxo',hex:'#7c3aed'},{name:'Rosa',hex:'#ec4899'},
+    {name:'Branco',hex:'#ffffff'}
+  ];
+  var bgColors=[
+    {name:'Azul-marinho',hex:'#071a3d'},{name:'Azul escuro',hex:'#0a2657'},
+    {name:'Preto',hex:'#050505'},{name:'Cinza escuro',hex:'#171d26'},
+    {name:'Roxo escuro',hex:'#2a0a4a'},{name:'Verde escuro',hex:'#06281a'},
+    {name:'Vermelho escuro',hex:'#3d0a0a'},{name:'Branco',hex:'#ffffff'}
+  ];
+  function buildPalette(boxId,labelId,colors,initial){
+    var box=document.getElementById(boxId);
+    var label=document.getElementById(labelId);
+    var chosen=colors[initial];
+    colors.forEach(function(c){
+      var b=document.createElement('button');
+      b.type='button';b.className='swatch'+(c===chosen?' sel':'');
+      b.style.background=c.hex;
+      b.title=c.name;b.setAttribute('aria-label',c.name);
+      b.setAttribute('aria-pressed',c===chosen?'true':'false');
+      b.addEventListener('click',function(){
+        chosen=c;
+        Array.prototype.forEach.call(box.children,function(el){
+          el.classList.toggle('sel',el===b);
+          el.setAttribute('aria-pressed',el===b?'true':'false');
+        });
+        label.innerHTML='Selecionada: <b>'+c.name+'</b> ('+c.hex+')';
+      });
+      box.appendChild(b);
+    });
+    label.innerHTML='Selecionada: <b>'+chosen.name+'</b> ('+chosen.hex+')';
+    return function(){return chosen;};
+  }
+  var getMainColor=buildPalette('specMainColors','specMainColorName',mainColors,0);
+  var getBgColor=buildPalette('specBgColors','specBgColorName',bgColors,0);
+
+  // Destaque visual das opções de rádio (tipo de acesso e banner)
+  function wireRadios(name){
+    var radios=document.querySelectorAll('input[name="'+name+'"]');
+    Array.prototype.forEach.call(radios,function(r){
+      r.addEventListener('change',function(){
+        Array.prototype.forEach.call(radios,function(o){
+          o.closest('label').classList.toggle('sel',o.checked);
+        });
+      });
+    });
+  }
+  wireRadios('specAccess');
+  wireRadios('specBanner');
+
+  function openSpec(index){
+    lastFocus=document.activeElement;
+    modelSelect.value=String(index);
+    refreshModel();
+    overlay.classList.add('open');
+    document.body.style.overflow='hidden';
+    overlay.scrollTop=0;
+    nameInput.focus();
+  }
+  function closeSpec(){
+    overlay.classList.remove('open');
+    document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  // Prévia do modelo por dentro
+  var previewOverlay=document.getElementById('previewOverlay');
+  var previewVisual=document.getElementById('previewVisual');
+  var previewIndex=0;
+  function fillVisual(box,m){
+    box.innerHTML='';
+    if(m.previewImg){
+      var img=document.createElement('img');
+      img.src=m.previewImg;img.alt='';
+      box.appendChild(img);
+      return;
+    }
+    if(m.thumb){
+      var clone=m.thumb.cloneNode(true);
+      clone.removeAttribute('class');
+      clone.style.position='absolute';clone.style.inset='0';
+      var badge=clone.querySelector('.thumb-badge');
+      if(badge)badge.remove();
+      var view=clone.querySelector('.thumb-view');
+      if(view)view.remove();
+      box.appendChild(clone);
+    }
+  }
+  function openPreview(i){
+    previewIndex=i;
+    lastFocus=document.activeElement;
+    fillVisual(previewVisual,models[i]);
+    document.getElementById('previewTitle').textContent=models[i].name;
+    document.getElementById('previewDesc').textContent=models[i].desc;
+    previewOverlay.classList.add('open');
+    document.body.style.overflow='hidden';
+    previewOverlay.scrollTop=0;
+    document.getElementById('previewWant').focus();
+  }
+  function closePreview(){
+    previewOverlay.classList.remove('open');
+    document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.getElementById('previewBack').addEventListener('click',closePreview);
+  document.getElementById('previewWant').addEventListener('click',function(){
+    previewOverlay.classList.remove('open');
+    openSpec(previewIndex);
+  });
+  previewOverlay.addEventListener('click',function(e){if(e.target===previewOverlay)closePreview();});
+
+  cards.forEach(function(card,i){
+    var btn=card.querySelector('.spec-open');
+    if(btn)btn.addEventListener('click',function(){openSpec(i);});
+    var thumb=card.querySelector('.thumb');
+    if(thumb){
+      var pill=document.createElement('span');
+      pill.className='thumb-view';
+      pill.textContent='Ver por dentro';
+      thumb.appendChild(pill);
+      thumb.setAttribute('role','button');
+      thumb.setAttribute('tabindex','0');
+      thumb.setAttribute('aria-label','Ver o modelo '+models[i].name+' por dentro');
+      thumb.addEventListener('click',function(){openPreview(i);});
+      thumb.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();openPreview(i);}
+      });
+    }
+  });
+  document.getElementById('specCancel').addEventListener('click',closeSpec);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)closeSpec();});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(overlay.classList.contains('open'))closeSpec();
+    else if(previewOverlay.classList.contains('open'))closePreview();
+  });
+  nameInput.addEventListener('input',function(){
+    nameInput.classList.remove('invalid');
+    nameError.classList.remove('show');
+  });
+
+  document.getElementById('specSend').addEventListener('click',function(){
+    var appName=nameInput.value.trim();
+    if(!appName){
+      nameInput.classList.add('invalid');
+      nameError.classList.add('show');
+      nameInput.focus();
+      return;
+    }
+    var m=currentModel();
+    var main=getMainColor(),bg=getBgColor();
+    var access=document.querySelector('input[name="specAccess"]:checked').value;
+    var accessText=access==='painel'
+      ?'Pelo painel (recomendado) — cadastro as minhas DNS no painel (até 5 DNS) e o cliente final só usa login e senha no aplicativo.'
+      :'Universal (DNS no app) — o cliente final digita usuário, senha e DNS direto no aplicativo.';
+    var bannerText=bannerModels[m.name]
+      ?document.querySelector('input[name="specBanner"]:checked').value
+      :'Não se aplica a este modelo';
+    var lines=[
+      'Olá! Quero um aplicativo da Norte Tech. Segue a especificação:',
+      '',
+      '*ESPECIFICAÇÃO DO APLICATIVO*',
+      '*Modelo:* '+m.name,
+      '*Nome do aplicativo:* '+appName,
+      '*Cor principal:* '+main.name+' ('+main.hex+')',
+      '*Cor de fundo:* '+bg.name+' ('+bg.hex+')',
+      '*Tipo de acesso:* '+accessText,
+      '*Banner automático:* '+bannerText,
+      '*Logo:* vou enviar a logo em seguida, aqui no WhatsApp.'
+    ];
+    var url='https://wa.me/5593992084808?text='+encodeURIComponent(lines.join('\n'));
+    window.open(url,'_blank','noopener');
+  });
+
+  refreshModel();
+})();
+</script>
 </body>
 </html>
