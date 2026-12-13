@@ -252,10 +252,22 @@
   .spec-sheet .spec-intro{margin:0 0 20px;color:var(--muted);font-size:.96rem}
   .spec-field{margin-bottom:20px}
   .spec-field>label,.spec-field>span.spec-label{display:block;font-weight:800;font-size:.98rem;margin-bottom:9px}
-  .spec-model{display:flex;gap:14px;align-items:center}
-  .spec-thumb{position:relative;width:148px;flex:none;aspect-ratio:16/9;background:#02081a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .spec-thumb img{width:100%;height:100%;object-fit:contain;display:block;background:#071232}
-  .spec-model select{flex:1;min-width:0;width:100%}
+  .spec-model{display:flex;flex-direction:column;min-width:0}
+  .spec-model .preview-visual{margin-bottom:12px}
+  .spec-model .gallery-thumbs{margin:0 0 14px}
+  .spec-model select{min-width:0;width:100%}
+  .req{color:#ff9d94;font-weight:900}
+  .spec-field.field-missing{outline:2px solid rgba(249,112,102,.9);outline-offset:6px;border-radius:12px}
+  .spec-field.field-missing>label,.spec-field.field-missing>span.spec-label{color:#ffb4ab}
+  .spec-missing{background:rgba(217,45,32,.14);border:1.5px solid rgba(255,107,94,.7);border-radius:14px;padding:14px 16px;color:#ffd9d4}
+  .spec-missing.complete{background:rgba(30,184,92,.14);border-color:rgba(94,234,160,.65);color:#c9f5da}
+  .spec-missing-title{font-weight:900;color:#fff;margin:0 0 10px}
+  .spec-missing.complete .spec-missing-title{margin:0}
+  .spec-missing-list{display:flex;flex-wrap:wrap;gap:8px}
+  .spec-missing-chip{font-family:inherit;font-weight:800;font-size:.92rem;color:var(--ink);background:var(--surface);border:1.5px solid rgba(255,107,94,.75);border-radius:99px;padding:9px 15px;min-height:44px;cursor:pointer}
+  .spec-missing-chip:hover{border-color:#ff9d94}
+  .spec-missing-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
   .spec-sheet select,.spec-sheet input[type="text"]{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:1rem;font-weight:600;padding:13px 14px;min-height:50px;width:100%}
   .spec-sheet select:focus,.spec-sheet input[type="text"]:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
   .spec-sheet input.invalid{border-color:#f97066}
@@ -303,12 +315,12 @@
   .gallery-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(2,8,26,.88));color:#fff}
   .gallery-caption{font-weight:700;font-size:.92rem;flex:1;min-width:0}
   .gallery-count{font-weight:800;font-size:.85rem;color:var(--gold);white-space:nowrap}
-  .gallery-dots{display:flex;gap:8px}
+  .gallery-dots{display:flex;gap:8px;flex:none}
   .gallery-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:transparent;padding:0;cursor:pointer}
   .gallery-dot.on{background:var(--gold);border-color:var(--gold)}
   .gallery-dot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .gallery-thumbs{display:flex;gap:10px;margin:-8px 0 18px}
-  .gallery-thumb{flex:1;max-width:180px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#071232;cursor:pointer;aspect-ratio:16/9}
+  .gallery-thumb{flex:1;min-width:0;max-width:180px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#071232;cursor:pointer;aspect-ratio:16/9}
   .gallery-thumb img{width:100%;height:100%;object-fit:contain;display:block}
   .gallery-thumb.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.35)}
   .gallery-thumb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -662,8 +674,13 @@
   .spec-actions .btn{width:100%}
   @media(max-width:480px){
     .spec-sheet{padding:22px 16px 18px}
-    .spec-model{flex-direction:column;align-items:stretch}
-    .spec-thumb{width:100%}
+    .gallery-btn{width:42px;height:42px}
+    .gallery-bar{gap:8px;padding:24px 10px 9px}
+    .gallery-caption{font-size:.85rem}
+    .gallery-dots{gap:6px}
+    .gallery-dot{width:12px;height:12px}
+    .gallery-thumbs{gap:7px}
+    .spec-missing{padding:13px 14px}
   }
 
   .fab{position:fixed;right:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.5);text-decoration:none;
@@ -1457,13 +1474,14 @@
 <div class="spec-overlay" id="specOverlay">
   <div class="spec-sheet" role="dialog" aria-modal="true" aria-labelledby="specTitle">
     <h3 id="specTitle">Especificação do aplicativo</h3>
-    <p class="spec-intro" id="specIntro">Escolha tudo aqui: nome, cores, fonte, estilo dos botões, banner, tipo de acesso e plano do painel. A prévia muda na hora e, ao enviar, a especificação chega pronta no nosso WhatsApp.</p>
+    <p class="spec-intro" id="specIntro">Escolha tudo aqui: nome, cores, fonte, estilo dos botões, banner, tipo de acesso e plano do painel. A prévia muda na hora e, ao enviar, a especificação chega pronta no nosso WhatsApp. Todos os campos são obrigatórios: o botão de enviar só libera quando tudo estiver escolhido.</p>
 
-    <div class="spec-field">
-      <label for="specModel">Modelo escolhido</label>
+    <div class="spec-field" id="specModelField">
+      <label for="specModel">Modelo escolhido <span class="req" aria-hidden="true">*</span></label>
       <div class="spec-model">
-        <div class="spec-thumb" id="specThumb" aria-hidden="true"></div>
-        <select id="specModel"></select>
+        <div class="preview-visual spec-gallery-visual" id="specGalleryVisual" role="group" aria-label="Fotos reais do modelo escolhido"></div>
+        <div class="gallery-thumbs" id="specGalleryThumbs" hidden></div>
+        <select id="specModel" required aria-required="true"></select>
       </div>
     </div>
 
@@ -1474,9 +1492,9 @@
       <ul class="combo-list" id="specCombos" aria-labelledby="specCombosTitle"></ul>
     </div>
 
-    <div class="spec-field">
-      <label for="specName">Nome do aplicativo</label>
-      <input type="text" id="specName" placeholder="Ex.: Minha TV Play" autocomplete="off" maxlength="60" />
+    <div class="spec-field" id="specNameField">
+      <label for="specName">Nome do aplicativo <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="specName" placeholder="Ex.: Minha TV Play" autocomplete="off" maxlength="60" required aria-required="true" />
       <p class="spec-error" id="specNameError">Digite o nome do aplicativo para continuar.</p>
       <div class="spec-code">
         <span class="spec-code-label">Código de identificação do aplicativo</span>
@@ -1491,36 +1509,36 @@
     </div>
 
     <div class="spec-colors">
-    <div class="spec-field spec-box">
-      <span class="spec-label" id="specMainColorLabel">Cor principal</span>
+    <div class="spec-field spec-box" id="specMainColorField">
+      <span class="spec-label" id="specMainColorLabel">Cor principal <span class="req" aria-hidden="true">*</span></span>
       <div class="swatches" id="specMainColors" role="group" aria-labelledby="specMainColorLabel"></div>
       <p class="swatch-name" id="specMainColorName"></p>
     </div>
 
-    <div class="spec-field spec-box">
-      <span class="spec-label" id="specBgColorLabel">Cor de fundo</span>
+    <div class="spec-field spec-box" id="specBgColorField">
+      <span class="spec-label" id="specBgColorLabel">Cor de fundo <span class="req" aria-hidden="true">*</span></span>
       <div class="swatches" id="specBgColors" role="group" aria-labelledby="specBgColorLabel"></div>
       <p class="swatch-name" id="specBgColorName"></p>
     </div>
     </div>
 
-    <div class="spec-field" style="margin-top:20px">
-      <span class="spec-label" id="specFontLabel">Fonte (estilo da letra do aplicativo)</span>
+    <div class="spec-field" id="specFontField" style="margin-top:20px">
+      <span class="spec-label" id="specFontLabel">Fonte (estilo da letra do aplicativo) <span class="req" aria-hidden="true">*</span></span>
       <div class="font-grid" id="specFonts" role="group" aria-labelledby="specFontLabel"></div>
       <p class="swatch-name" id="specFontName"></p>
     </div>
 
-    <div class="spec-field">
-      <span class="spec-label">Estilo dos botões e blocos</span>
+    <div class="spec-field" id="specShapeField">
+      <span class="spec-label">Estilo dos botões e blocos <span class="req" aria-hidden="true">*</span></span>
       <div class="shape-grid" role="group" aria-label="Estilo dos botões e blocos">
-        <label class="shape-opt sel">
-          <input type="radio" name="specShape" value="Arredondado" aria-label="Botões arredondados" checked />
+        <label class="shape-opt">
+          <input type="radio" name="specShape" value="Arredondado" aria-label="Botões arredondados" required />
           <span class="shape-visual shape-round" aria-hidden="true"><i></i><i></i><i></i></span>
           <b>Arredondado</b>
           <small>Cantos suaves e redondinhos nos botões e blocos.</small>
         </label>
         <label class="shape-opt">
-          <input type="radio" name="specShape" value="Quadrado" aria-label="Botões quadrados" />
+          <input type="radio" name="specShape" value="Quadrado" aria-label="Botões quadrados" required />
           <span class="shape-visual shape-square" aria-hidden="true"><i></i><i></i><i></i></span>
           <b>Quadrado</b>
           <small>Cantos retos, visual mais sério e direto.</small>
@@ -1529,24 +1547,24 @@
     </div>
 
     <div class="spec-field" id="specBannerField">
-      <span class="spec-label">Banner automático</span>
+      <span class="spec-label">Banner automático <span class="req" aria-hidden="true">*</span></span>
       <div class="seg" role="group" aria-label="Banner automático">
-        <label class="sel"><input type="radio" name="specBanner" value="Sim" checked /> Sim <small id="bannerYesPrice">R$ 120,00</small></label>
-        <label><input type="radio" name="specBanner" value="Não" /> Não <small id="bannerNoPrice">R$ 100,00</small></label>
+        <label><input type="radio" name="specBanner" value="Sim" required /> Sim <small id="bannerYesPrice">R$ 120,00</small></label>
+        <label><input type="radio" name="specBanner" value="Não" required /> Não <small id="bannerNoPrice">R$ 100,00</small></label>
       </div>
       <p class="spec-hint" id="specBannerHint">Vale para o painel e para o universal: no universal, o banner gira com as capas dos filmes e séries da lista do cliente. No plano Mensal pelo painel, o banner não muda a mensalidade.</p>
     </div>
 
-    <div class="spec-field">
-      <span class="spec-label">Tipo de acesso</span>
-      <label class="access-opt sel" id="accessPanelOpt">
-        <input type="radio" name="specAccess" value="painel" checked />
+    <div class="spec-field" id="specAccessField">
+      <span class="spec-label">Tipo de acesso <span class="req" aria-hidden="true">*</span></span>
+      <label class="access-opt" id="accessPanelOpt">
+        <input type="radio" name="specAccess" value="painel" required />
         <span><b>Pelo painel<span class="rec">RECOMENDADO</span></b>
         <span>Você cadastra as suas DNS no painel (até 5 DNS) e o cliente final só digita <b style="color:var(--ink)">login e senha</b> no aplicativo. Se precisar trocar o DNS depois, troca no painel — sem atualizar o app. Abaixo você escolhe o plano: <b style="color:var(--ink)">Mensal</b> ou <b style="color:var(--ink)">Vitalício</b>.</span></span>
         <span class="access-price" id="accessPanelPrice">R$ 120,00</span>
       </label>
       <label class="access-opt" id="accessUniversalOpt">
-        <input type="radio" name="specAccess" value="universal" />
+        <input type="radio" name="specAccess" value="universal" required />
         <span><b>Universal (DNS no app)</b>
         <span>O cliente final digita usuário, senha e DNS direto no aplicativo, toda vez que for entrar. <b style="color:var(--ink)">Preço único, sem mensalidade</b> e sem escolha de plano.</span></span>
         <span class="access-price" id="accessUniversalPrice">R$ 100,00</span>
@@ -1554,15 +1572,15 @@
     </div>
 
     <div class="spec-field" id="specPlanField">
-      <span class="spec-label">Plano do painel</span>
+      <span class="spec-label">Plano do painel <span class="req" aria-hidden="true">*</span></span>
       <label class="access-opt" id="planMonthlyOpt">
-        <input type="radio" name="specPlan" value="mensal" />
+        <input type="radio" name="specPlan" value="mensal" required />
         <span><b>Mensal</b>
         <span id="planMonthlyDetail">Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com ou sem banner.</span></span>
         <span class="access-price">R$ 50 → R$ 20/mês</span>
       </label>
-      <label class="access-opt sel" id="planLifetimeOpt">
-        <input type="radio" name="specPlan" value="vitalicio" checked />
+      <label class="access-opt" id="planLifetimeOpt">
+        <input type="radio" name="specPlan" value="vitalicio" required />
         <span><b>Vitalício</b>
         <span>Você paga o <b style="color:var(--ink)">preço do aplicativo uma única vez</b> e <b style="color:var(--ink)">não paga mensalidade</b> — usa pra sempre.</span></span>
         <span class="access-price" id="planLifetimePrice">R$ 120,00</span>
@@ -1587,7 +1605,8 @@
     </div>
 
     <div class="spec-actions">
-      <button type="button" class="btn btn-wa" id="specSend">
+      <div class="spec-missing" id="specMissing" aria-live="polite"></div>
+      <button type="button" class="btn btn-wa" id="specSend" disabled aria-describedby="specMissing">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
         Enviar especificação no WhatsApp
       </button>
@@ -1604,7 +1623,9 @@
 (function(){
   var overlay=document.getElementById('specOverlay');
   var modelSelect=document.getElementById('specModel');
-  var thumbBox=document.getElementById('specThumb');
+  var specGalleryVisual=document.getElementById('specGalleryVisual');
+  var specGalleryThumbs=document.getElementById('specGalleryThumbs');
+  var specGalleryNav=null;
   var nameInput=document.getElementById('specName');
   var nameError=document.getElementById('specNameError');
   var bannerField=document.getElementById('specBannerField');
@@ -1628,21 +1649,31 @@
     // .preview-photos no cartão do modelo, com a legenda em data-caption.
     // O src de cada img é embutido na exportação, igual às fotos do catálogo.
     var galleryImgs=Array.prototype.slice.call(card.querySelectorAll('.preview-photos img'));
+    var galleryPhotos=galleryImgs.map(function(img){
+      return {src:img.getAttribute('src')||'',caption:img.getAttribute('data-caption')||''};
+    }).filter(function(p){return !!p.src;});
     return {
       name:card.querySelector('h4').textContent.trim(),
       desc:card.querySelector('.model-body p').textContent.trim(),
       thumb:thumb,
       // Foto grande da prévia: o próprio img normal da miniatura do cartão
       previewImg:thumbImg?(thumbImg.getAttribute('src')||''):'',
-      previewGallery:galleryImgs.map(function(img){return img.getAttribute('src')||'';}).filter(Boolean),
-      previewCaptions:galleryImgs.map(function(img){return img.getAttribute('data-caption')||'';})
+      previewGallery:galleryPhotos.map(function(p){return p.src;}),
+      previewCaptions:galleryPhotos.map(function(p){return p.caption;})
     };
   });
+  // Modelo é obrigatório: começa sem escolha até abrir a especificação
+  // por um cartão (aí o modelo tocado já entra escolhido)
+  var modelPlaceholder=document.createElement('option');
+  modelPlaceholder.value='';modelPlaceholder.textContent='Escolha o modelo';
+  modelPlaceholder.disabled=true;modelPlaceholder.hidden=true;
+  modelSelect.appendChild(modelPlaceholder);
   models.forEach(function(m,i){
     var opt=document.createElement('option');
     opt.value=i; opt.textContent=m.name;
     modelSelect.appendChild(opt);
   });
+  modelSelect.value='';
 
   function currentModel(){return models[Number(modelSelect.value)]||models[0];}
   // Preços pelo painel: plano Mensal = primeira mensalidade R$ 50, depois
@@ -1652,18 +1683,30 @@
   // mensalidade e sem escolha de plano (com banner 100, sem banner 80).
   // Banner só nos modelos que aceitam (Norte TV, Norte Player e Norte Player PC — Jogos do Dia —, VU Player Pro, Color Play, Nova Play e Kids Player — só com capas kids); o Norte Player PC é só pelo painel,
   // e vale tanto no painel quanto no universal.
+  function bannerValue(){
+    var r=document.querySelector('input[name="specBanner"]:checked');
+    return r?r.value:null;
+  }
   function bannerChosen(){
     var m=currentModel();
-    var r=document.querySelector('input[name="specBanner"]:checked');
-    return !!(m&&bannerModels[m.name]&&r&&r.value==='Sim');
+    return !!(m&&bannerModels[m.name]&&bannerValue()==='Sim');
   }
   function accessChosen(){
     var r=document.querySelector('input[name="specAccess"]:checked');
-    return r?r.value:'painel';
+    return r?r.value:null;
   }
   function planChosen(){
     var r=document.querySelector('input[name="specPlan"]:checked');
-    return r?r.value:'vitalicio';
+    return r?r.value:null;
+  }
+  // O valor final só existe depois de escolher acesso, banner (nos modelos
+  // que têm) e plano (no acesso pelo painel)
+  function pricingIncomplete(){
+    var m=currentModel(),access=accessChosen();
+    if(!access)return true;
+    if(m&&bannerModels[m.name]&&!bannerValue())return true;
+    if(access==='painel'&&!planChosen())return true;
+    return false;
   }
   function isMonthly(access,plan){return access==='painel'&&plan==='mensal';}
   // Preço único (vitalício pelo painel ou universal)
@@ -1724,7 +1767,9 @@
   function renderCombos(){
     var box=document.getElementById('specCombos');
     if(!box)return;
-    var access=accessChosen(),banner=bannerChosen(),plan=planChosen();
+    var access=accessChosen(),plan=planChosen();
+    var m0=currentModel();
+    var banner=(m0&&bannerModels[m0.name])?(bannerValue()?bannerValue()==='Sim':null):false;
     box.innerHTML='';
     modelCombos().forEach(function(c){
       var li=document.createElement('li');
@@ -1747,24 +1792,42 @@
       :(m&&noBannerModels[m.name])
       ?'Atenção: o '+m.name+' não tem opção de banner automático. Escolha nome, cores, fonte, estilo dos botões, tipo de acesso e plano do painel. A prévia muda na hora e, ao enviar, a especificação chega pronta no nosso WhatsApp.'
       :'Escolha tudo aqui: nome, cores, fonte, estilo dos botões, tipo de acesso e plano do painel. A prévia muda na hora e, ao enviar, a especificação chega pronta no nosso WhatsApp.';
+    document.getElementById('specIntro').textContent+=' Todos os campos são obrigatórios: o botão de enviar só libera quando tudo estiver escolhido.';
   }
   function updatePrice(){
+    var m=currentModel();
     var banner=bannerChosen();
     var access=accessChosen();
     var plan=planChosen();
     var monthly=isMonthly(access,plan);
+    var incomplete=pricingIncomplete();
+    var bannerPending=!!(m&&bannerModels[m.name]&&!bannerValue());
     var valueEl=document.getElementById('specPriceValue');
-    valueEl.textContent=currentPriceText();
-    valueEl.classList.toggle('long',monthly);
-    document.getElementById('specPriceLabel').textContent=monthly
-      ?'Valor do plano Mensal'
-      :(access==='painel'?'Valor do aplicativo (vitalício)':'Valor do aplicativo');
-    document.getElementById('specPriceDetail').textContent=priceDetailText();
-    document.getElementById('accessPanelPrice').textContent=priceTextShortFor('painel',banner,plan);
-    document.getElementById('accessUniversalPrice').textContent=formatPrice(priceFor('universal',banner));
-    document.getElementById('bannerYesPrice').textContent=priceTextShortFor(access,true,plan);
-    document.getElementById('bannerNoPrice').textContent=priceTextShortFor(access,false,plan);
-    document.getElementById('planLifetimePrice').textContent=formatPrice(priceFor('painel',banner));
+    valueEl.textContent=incomplete?'A escolher':currentPriceText();
+    valueEl.classList.toggle('long',monthly||incomplete);
+    document.getElementById('specPriceLabel').textContent=incomplete
+      ?'Valor do aplicativo'
+      :(monthly?'Valor do plano Mensal':(access==='painel'?'Valor do aplicativo (vitalício)':'Valor do aplicativo'));
+    if(incomplete){
+      var falta=[];
+      if(bannerPending)falta.push('o banner automático');
+      if(!access)falta.push('o tipo de acesso');
+      else if(access==='painel'&&!plan)falta.push('o plano do painel');
+      document.getElementById('specPriceDetail').textContent='Escolha '+falta.join(' e ')+' para ver o valor final.';
+    }else{
+      document.getElementById('specPriceDetail').textContent=priceDetailText();
+    }
+    document.getElementById('accessPanelPrice').textContent=plan==='mensal'
+      ?priceTextShortFor('painel',banner,plan)
+      :(!plan?'Mensal ou Vitalício':(bannerPending?'R$ 100,00 a R$ 120,00':formatPrice(priceFor('painel',banner))));
+    document.getElementById('accessUniversalPrice').textContent=bannerPending
+      ?'R$ 80,00 a R$ 100,00'
+      :formatPrice(priceFor('universal',banner));
+    document.getElementById('bannerYesPrice').textContent=priceTextShortFor(access||'painel',true,plan);
+    document.getElementById('bannerNoPrice').textContent=priceTextShortFor(access||'painel',false,plan);
+    document.getElementById('planLifetimePrice').textContent=bannerPending
+      ?'R$ 100,00 a R$ 120,00'
+      :formatPrice(priceFor('painel',banner));
     // Escolha de plano só existe pelo painel; universal é preço único
     document.getElementById('specPlanField').style.display=access==='painel'?'':'none';
     document.getElementById('specUniversalHint').style.display=access==='universal'?'':'none';
@@ -1815,14 +1878,16 @@
   }
   function refreshModel(){
     var m=currentModel();
-    if(m)fillVisual(thumbBox,m);
+    if(m)fillSpecGallery(m);
     bannerField.style.display=(m&&bannerModels[m.name])?'':'none';
     var panelOnly=!!(m&&panelOnlyModels[m.name]);
     var universalOpt=document.getElementById('accessUniversalOpt');
     if(universalOpt)universalOpt.style.display=panelOnly?'none':'';
     if(panelOnly){
+      // Universal não vale neste modelo: limpa a escolha para a pessoa
+      // escolher o acesso pelo painel (campo obrigatório, sem pré-seleção)
       Array.prototype.forEach.call(document.querySelectorAll('input[name="specAccess"]'),function(r){
-        r.checked=(r.value==='painel');
+        if(r.value==='universal'&&r.checked)r.checked=false;
         r.closest('label').classList.toggle('sel',r.checked);
       });
     }
@@ -1840,9 +1905,9 @@
       ?'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel. <b style="color:var(--ink)">Sem banner automático</b> neste modelo.'
       :'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com ou sem banner.';
     var bannerLabel=bannerField?bannerField.querySelector('.spec-label'):null;
-    if(bannerLabel)bannerLabel.textContent=(m&&(m.name==='Norte Player'||m.name==='Norte Player PC'))
+    if(bannerLabel)bannerLabel.innerHTML=((m&&(m.name==='Norte Player'||m.name==='Norte Player PC'))
       ?'Banner automático de Jogos do Dia'
-      :'Banner automático';
+      :'Banner automático')+' <span class="req" aria-hidden="true">*</span>';
     var bannerHint=document.getElementById('specBannerHint');
     if(bannerHint)bannerHint.textContent=(m&&m.name==='Norte Player PC')
       ?'No Norte Player PC, o banner mostra automaticamente os Jogos do Dia na tela inicial do computador, com os jogos e horários do dia. Vale pelo painel. No plano Mensal, o banner não muda a mensalidade.'
@@ -1872,7 +1937,7 @@
   function buildPalette(boxId,labelId,colors,initial,onChange){
     var box=document.getElementById(boxId);
     var label=document.getElementById(labelId);
-    var chosen=colors[initial];
+    var chosen=(typeof initial==='number'&&initial>=0)?colors[initial]:null;
     colors.forEach(function(c){
       var b=document.createElement('button');
       b.type='button';b.className='swatch'+(c===chosen?' sel':'');
@@ -1890,11 +1955,11 @@
       });
       box.appendChild(b);
     });
-    label.innerHTML='Selecionada: <b>'+chosen.name+'</b> ('+chosen.hex+')';
+    label.innerHTML=chosen?'Selecionada: <b>'+chosen.name+'</b> ('+chosen.hex+')':'Toque em uma cor para escolher.';
     return function(){return chosen;};
   }
-  var getMainColor=buildPalette('specMainColors','specMainColorName',mainColors,0,function(){updatePreview();});
-  var getBgColor=buildPalette('specBgColors','specBgColorName',bgColors,0,function(){updatePreview();});
+  var getMainColor=buildPalette('specMainColors','specMainColorName',mainColors,-1,function(){updatePreview();});
+  var getBgColor=buildPalette('specBgColors','specBgColorName',bgColors,-1,function(){updatePreview();});
 
   // Fontes do aplicativo
   var fonts=[
@@ -1904,7 +1969,7 @@
     {name:'Arredondada',family:"'Baloo 2',sans-serif",desc:'Suave e amigável'},
     {name:'Esportiva',family:"'Racing Sans One',sans-serif",desc:'Estilo futebol e ação'}
   ];
-  var chosenFont=fonts[0];
+  var chosenFont=null;
   var fontBox=document.getElementById('specFonts');
   var fontLabel=document.getElementById('specFontName');
   fonts.forEach(function(f){
@@ -1927,11 +1992,11 @@
     });
     fontBox.appendChild(b);
   });
-  fontLabel.innerHTML='Selecionada: <b>'+chosenFont.name+'</b>';
+  fontLabel.innerHTML='Toque em uma fonte para escolher.';
 
   function chosenShape(){
     var r=document.querySelector('input[name="specShape"]:checked');
-    return r?r.value:'Arredondado';
+    return r?r.value:null;
   }
   function textOn(hex){
     var c=hex.replace('#','');
@@ -2147,8 +2212,10 @@
     var stage=document.getElementById('lpStage');
     if(!stage||typeof getMainColor!=='function')return;
     var appName=nameInput.value.trim()||'Seu Aplicativo';
-    var main=getMainColor(),bg=getBgColor();
-    var shape=chosenShape();
+    // Reservas só para desenhar a prévia enquanto a cor/fonte/estilo
+    // obrigatório ainda não foi escolhido
+    var main=getMainColor()||mainColors[0],bg=getBgColor()||bgColors[0];
+    var shape=chosenShape()||'Arredondado';
     var m=currentModel();
     var bannerOn=bannerChosen();
     // Cores, fonte e raio entram como variáveis: blocos e ícones mudam na hora
@@ -2157,7 +2224,7 @@
     stage.style.setProperty('--lp-on-main',textOn(main.hex));
     stage.style.setProperty('--lp-on-bg',textOn(bg.hex));
     stage.style.setProperty('--lp-radius',shape==='Arredondado'?'16px':'3px');
-    stage.style.setProperty('--lp-font',chosenFont.family);
+    stage.style.setProperty('--lp-font',(chosenFont||fonts[0]).family);
     // A tela só é remontada quando o modelo ou o banner muda
     var key=(m?m.name:'')+'|'+(bannerOn?'banner':'sem-banner');
     if(key!==lpBuiltKey){
@@ -2171,15 +2238,84 @@
       ' montada com blocos e ícones na cor '+main.name.toLowerCase()+' sobre fundo '+bg.name.toLowerCase());
     document.getElementById('lpModel').textContent=m?m.name:'';
     document.getElementById('lpSummary').innerHTML=
-      'Fonte <b>'+chosenFont.name+'</b> · botões <b>'+shape.toLowerCase()+'s</b> · '+
-      main.name.toLowerCase()+' sobre '+bg.name.toLowerCase()+
-      (m&&bannerModels[m.name]?' · banner <b>'+(bannerOn?'sim':'não')+'</b>':(m&&noBannerModels[m.name]?' · <b>sem banner automático</b>':''))+
-      ' · '+(accessChosen()==='painel'?'plano <b>'+(planChosen()==='mensal'?'Mensal':'Vitalício')+'</b>':'universal, preço único')+
-      ' · valor <b>'+currentPriceText()+'</b>';
+      'Fonte '+(chosenFont?'<b>'+chosenFont.name+'</b>':'<b>a escolher</b>')+
+      ' · botões '+(chosenShape()?'<b>'+shape.toLowerCase()+'s</b>':'<b>a escolher</b>')+' · '+
+      (getMainColor()?main.name.toLowerCase():'cor principal a escolher')+
+      ' sobre '+(getBgColor()?bg.name.toLowerCase():'fundo a escolher')+
+      (m&&bannerModels[m.name]?' · banner <b>'+(bannerValue()?bannerValue().toLowerCase():'a escolher')+'</b>':(m&&noBannerModels[m.name]?' · <b>sem banner automático</b>':''))+
+      ' · '+(!accessChosen()?'acesso <b>a escolher</b>':(accessChosen()==='painel'?(planChosen()?'plano <b>'+(planChosen()==='mensal'?'Mensal':'Vitalício')+'</b>':'plano <b>a escolher</b>'):'universal, preço único'))+
+      ' · valor <b>'+(pricingIncomplete()?'a escolher':currentPriceText())+'</b>';
     updatePrice();
     Array.prototype.forEach.call(document.querySelectorAll('.font-opt-sample'),function(s){
       s.textContent=appName;
     });
+    validateSpec();
+  }
+
+  // Campos obrigatórios da especificação: sem tudo escolhido, o botão de
+  // enviar fica bloqueado, o aviso lista o que falta (tocável, leva ao
+  // campo) e cada campo faltando fica destacado em vermelho
+  function specFields(){
+    var m=currentModel(),access=accessChosen();
+    var fields=[
+      {id:'specModelField',label:'modelo',ok:modelSelect.value!==''},
+      {id:'specNameField',label:'nome do aplicativo',ok:!!nameInput.value.trim()},
+      {id:'specMainColorField',label:'cor principal',ok:!!getMainColor()},
+      {id:'specBgColorField',label:'cor de fundo',ok:!!getBgColor()},
+      {id:'specFontField',label:'fonte',ok:!!chosenFont},
+      {id:'specShapeField',label:'estilo dos botões',ok:!!chosenShape()}
+    ];
+    if(m&&bannerModels[m.name])fields.push({id:'specBannerField',label:'banner automático',ok:!!bannerValue()});
+    fields.push({id:'specAccessField',label:'tipo de acesso',ok:!!access});
+    if(access==='painel')fields.push({id:'specPlanField',label:'plano do painel',ok:!!planChosen()});
+    return fields;
+  }
+  var specFieldIds=['specModelField','specNameField','specMainColorField','specBgColorField',
+    'specFontField','specShapeField','specBannerField','specAccessField','specPlanField'];
+  function validateSpec(){
+    var fields=specFields();
+    var missing=fields.filter(function(f){return !f.ok;});
+    specFieldIds.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.classList.toggle('field-missing',missing.some(function(f){return f.id===id;}));
+    });
+    var nameMissing=missing.some(function(f){return f.id==='specNameField';});
+    nameInput.classList.toggle('invalid',nameMissing);
+    nameError.classList.toggle('show',nameMissing);
+    var box=document.getElementById('specMissing');
+    var sendBtn=document.getElementById('specSend');
+    if(!box||!sendBtn)return missing;
+    box.innerHTML='';
+    box.classList.toggle('complete',missing.length===0);
+    var title=document.createElement('p');
+    title.className='spec-missing-title';
+    if(missing.length===0){
+      title.textContent='Tudo preenchido — pode enviar a especificação.';
+      box.appendChild(title);
+      sendBtn.disabled=false;
+    }else{
+      title.textContent='Falta escolher para poder enviar (toque para ir ao campo):';
+      box.appendChild(title);
+      var list=document.createElement('div');
+      list.className='spec-missing-list';
+      missing.forEach(function(f){
+        var chip=document.createElement('button');
+        chip.type='button';chip.className='spec-missing-chip';
+        chip.textContent=f.label;
+        chip.setAttribute('aria-label','Ir para o campo '+f.label);
+        chip.addEventListener('click',function(){
+          var el=document.getElementById(f.id);
+          if(!el)return;
+          el.scrollIntoView({behavior:'smooth',block:'center'});
+          var control=el.querySelector('select,input,button');
+          if(control)control.focus({preventScroll:true});
+        });
+        list.appendChild(chip);
+      });
+      box.appendChild(list);
+      sendBtn.disabled=true;
+    }
+    return missing;
   }
 
   // Destaque visual das opções de rádio (tipo de acesso e banner)
@@ -2327,61 +2463,77 @@
     );
     return items;
   }
-  // Galeria de fotos reais na prévia (setas, pontinhos, miniaturas e deslize)
+  // Galeria de fotos reais (setas, pontinhos, miniaturas, legendas, selo
+  // FOTO REAL e deslize) — usada na prévia "Ver por dentro" e na tela de
+  // especificação, com todas as fotos do modelo escolhido. Modelo com uma
+  // foto só mostra essa foto; sem foto, mostra a prévia que tiver.
   var previewThumbs=document.getElementById('previewThumbs');
   var galleryNav=null;
-  function fillPreviewVisual(m){
-    galleryNav=null;
-    previewThumbs.innerHTML='';
-    previewThumbs.hidden=true;
-    if(!m.previewGallery||m.previewGallery.length<2){
-      previewVisual.ontouchstart=null;
-      previewVisual.ontouchend=null;
-      fillVisual(previewVisual,m);
-      return;
+  function buildGallery(visualBox,thumbsBox,m){
+    visualBox.innerHTML='';
+    thumbsBox.innerHTML='';
+    thumbsBox.hidden=true;
+    visualBox.ontouchstart=null;
+    visualBox.ontouchend=null;
+    var photos=(m.previewGallery&&m.previewGallery.length)
+      ?m.previewGallery.slice()
+      :(m.previewImg?[m.previewImg]:[]);
+    var captions=(m.previewGallery&&m.previewGallery.length)
+      ?(m.previewCaptions||[])
+      :(photos.length?['Tela inicial']:[]);
+    if(!photos.length){
+      visualBox.setAttribute('aria-label','Prévia do modelo '+m.name);
+      fillVisual(visualBox,m);
+      return null;
     }
-    previewVisual.innerHTML='';
-    var photos=m.previewGallery;
-    var captions=m.previewCaptions||[];
+    visualBox.setAttribute('aria-label','Fotos reais do modelo '+m.name);
     var idx=0;
     var img=document.createElement('img');
-    previewVisual.appendChild(img);
+    visualBox.appendChild(img);
+    var badge=document.createElement('span');
+    badge.className='thumb-badge gold';badge.textContent='FOTO REAL';
+    visualBox.appendChild(badge);
     photos.forEach(function(src){var pre=new Image();pre.src=src;});
-    function makeBtn(cls,label,glyph){
-      var b=document.createElement('button');
-      b.type='button';b.className='gallery-btn '+cls;
-      b.setAttribute('aria-label',label);b.textContent=glyph;
-      previewVisual.appendChild(b);
-      return b;
+    var prevBtn=null,nextBtn=null,dotBtns=[],thumbBtns=[];
+    if(photos.length>1){
+      function makeBtn(cls,label,glyph){
+        var b=document.createElement('button');
+        b.type='button';b.className='gallery-btn '+cls;
+        b.setAttribute('aria-label',label);b.textContent=glyph;
+        visualBox.appendChild(b);
+        return b;
+      }
+      prevBtn=makeBtn('gallery-prev','Foto anterior','‹');
+      nextBtn=makeBtn('gallery-next','Próxima foto','›');
     }
-    var prevBtn=makeBtn('gallery-prev','Foto anterior','‹');
-    var nextBtn=makeBtn('gallery-next','Próxima foto','›');
     var bar=document.createElement('div');bar.className='gallery-bar';
     var caption=document.createElement('span');caption.className='gallery-caption';
     caption.setAttribute('aria-live','polite');
     var dots=document.createElement('span');dots.className='gallery-dots';
     var count=document.createElement('span');count.className='gallery-count';
     bar.appendChild(caption);bar.appendChild(dots);bar.appendChild(count);
-    previewVisual.appendChild(bar);
-    var dotBtns=photos.map(function(src,j){
-      var d=document.createElement('button');
-      d.type='button';d.className='gallery-dot';
-      d.setAttribute('aria-label','Ver foto '+(j+1)+' de '+photos.length+(captions[j]?': '+captions[j]:''));
-      d.addEventListener('click',function(){show(j);});
-      dots.appendChild(d);
-      return d;
-    });
-    var thumbBtns=photos.map(function(src,j){
-      var t=document.createElement('button');
-      t.type='button';t.className='gallery-thumb';
-      t.setAttribute('aria-label','Ver foto '+(j+1)+' de '+photos.length+(captions[j]?': '+captions[j]:''));
-      var ti=document.createElement('img');ti.src=src;ti.alt='';ti.loading='lazy';
-      t.appendChild(ti);
-      t.addEventListener('click',function(){show(j);});
-      previewThumbs.appendChild(t);
-      return t;
-    });
-    previewThumbs.hidden=false;
+    visualBox.appendChild(bar);
+    if(photos.length>1){
+      dotBtns=photos.map(function(src,j){
+        var d=document.createElement('button');
+        d.type='button';d.className='gallery-dot';
+        d.setAttribute('aria-label','Ver foto '+(j+1)+' de '+photos.length+(captions[j]?': '+captions[j]:''));
+        d.addEventListener('click',function(){show(j);});
+        dots.appendChild(d);
+        return d;
+      });
+      thumbBtns=photos.map(function(src,j){
+        var t=document.createElement('button');
+        t.type='button';t.className='gallery-thumb';
+        t.setAttribute('aria-label','Ver foto '+(j+1)+' de '+photos.length+(captions[j]?': '+captions[j]:''));
+        var ti=document.createElement('img');ti.src=src;ti.alt='';ti.loading='lazy';
+        t.appendChild(ti);
+        t.addEventListener('click',function(){show(j);});
+        thumbsBox.appendChild(t);
+        return t;
+      });
+      thumbsBox.hidden=false;
+    }
     function show(j){
       idx=(j+photos.length)%photos.length;
       img.src=photos[idx];
@@ -2397,18 +2549,26 @@
         t.setAttribute('aria-current',k===idx?'true':'false');
       });
     }
-    prevBtn.addEventListener('click',function(){show(idx-1);});
-    nextBtn.addEventListener('click',function(){show(idx+1);});
-    galleryNav=function(step){show(idx+step);};
-    var touchX=null;
-    previewVisual.ontouchstart=function(e){touchX=e.changedTouches[0].clientX;};
-    previewVisual.ontouchend=function(e){
-      if(touchX===null)return;
-      var dx=e.changedTouches[0].clientX-touchX;
-      touchX=null;
-      if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));
-    };
+    if(photos.length>1){
+      prevBtn.addEventListener('click',function(){show(idx-1);});
+      nextBtn.addEventListener('click',function(){show(idx+1);});
+      var touchX=null;
+      visualBox.ontouchstart=function(e){touchX=e.changedTouches[0].clientX;};
+      visualBox.ontouchend=function(e){
+        if(touchX===null)return;
+        var dx=e.changedTouches[0].clientX-touchX;
+        touchX=null;
+        if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));
+      };
+    }
     show(0);
+    return photos.length>1?function(step){show(idx+step);}:null;
+  }
+  function fillPreviewVisual(m){
+    galleryNav=buildGallery(previewVisual,previewThumbs,m);
+  }
+  function fillSpecGallery(m){
+    specGalleryNav=buildGallery(specGalleryVisual,specGalleryThumbs,m);
   }
   function openPreview(i){
     previewIndex=i;
@@ -2474,6 +2634,13 @@
       galleryNav(e.key==='ArrowRight'?1:-1);
       return;
     }
+    var tag=e.target&&e.target.tagName;
+    if(overlay.classList.contains('open')&&specGalleryNav&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&
+       tag!=='INPUT'&&tag!=='SELECT'&&tag!=='TEXTAREA'){
+      e.preventDefault();
+      specGalleryNav(e.key==='ArrowRight'?1:-1);
+      return;
+    }
     if(e.key!=='Escape')return;
     if(overlay.classList.contains('open'))closeSpec();
     else if(previewOverlay.classList.contains('open'))closePreview();
@@ -2485,14 +2652,18 @@
   });
 
   document.getElementById('specSend').addEventListener('click',function(){
-    var appName=nameInput.value.trim();
-    if(!appName){
-      nameError.textContent='Digite o nome do aplicativo para continuar.';
-      nameInput.classList.add('invalid');
-      nameError.classList.add('show');
-      nameInput.focus();
+    // Só envia com tudo escolhido (o botão já fica bloqueado, isto é a trava)
+    var missing=validateSpec();
+    if(missing.length){
+      var first=document.getElementById(missing[0].id);
+      if(first){
+        first.scrollIntoView({behavior:'smooth',block:'center'});
+        var control=first.querySelector('select,input,button');
+        if(control)control.focus({preventScroll:true});
+      }
       return;
     }
+    var appName=nameInput.value.trim();
     // Código aleatório novo, gerado agora, no momento do envio
     var appCode=generateAppCode();
     var m=currentModel();
