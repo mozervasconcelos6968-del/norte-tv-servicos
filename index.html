@@ -300,6 +300,7 @@
   .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-weight:800;min-height:50px}
   .seg label.sel{border-color:var(--gold);background:var(--surface-2)}
   .seg input{width:19px;height:19px;accent-color:var(--gold);margin:0}
+  .seg label.disabled{opacity:.45;cursor:not-allowed}
   .model .thumb{cursor:pointer}
   .model .thumb:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
   .thumb-view{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(2,8,26,.85);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.04em;padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
@@ -1132,7 +1133,7 @@
         <p class="price-intro">Pelo painel, você escolhe o plano: <b style="color:var(--ink)">Mensal</b> (só a mensalidade, sem pagar o preço do aplicativo) ou <b style="color:var(--ink)">Vitalício</b> (preço do aplicativo uma única vez, sem mensalidade). O universal é preço único, sem mensalidade. Você vê o valor final na especificação, antes de enviar.</p>
         <div class="price-monthly">
           <b>Pelo painel no plano Mensal</b>
-          <span>Primeira mensalidade <strong>R$ 50,00</strong>, depois <strong>R$ 20,00/mês</strong> — com ou sem banner, sem pagar o preço do aplicativo.</span>
+          <span>Primeira mensalidade <strong>R$ 50,00</strong>, depois <strong>R$ 20,00/mês</strong> — com banner automático incluso nos aplicativos que têm banner, sem pagar o preço do aplicativo.</span>
         </div>
         <div class="price-grid">
           <div class="price-item featured"><span>Painel + banner automático — Vitalício</span><strong>R$ 120,00</strong></div>
@@ -1552,7 +1553,7 @@
         <label><input type="radio" name="specBanner" value="Sim" required /> Sim <small id="bannerYesPrice">R$ 120,00</small></label>
         <label><input type="radio" name="specBanner" value="Não" required /> Não <small id="bannerNoPrice">R$ 100,00</small></label>
       </div>
-      <p class="spec-hint" id="specBannerHint">Vale para o painel e para o universal: no universal, o banner gira com as capas dos filmes e séries da lista do cliente. No plano Mensal pelo painel, o banner não muda a mensalidade.</p>
+      <p class="spec-hint" id="specBannerHint">Vale para o painel e para o universal: no universal, o banner gira com as capas dos filmes e séries da lista do cliente. No plano Mensal pelo painel, o banner já vem incluso, sem mudar a mensalidade.</p>
     </div>
 
     <div class="spec-field" id="specAccessField">
@@ -1576,7 +1577,7 @@
       <label class="access-opt" id="planMonthlyOpt">
         <input type="radio" name="specPlan" value="mensal" required />
         <span><b>Mensal</b>
-        <span id="planMonthlyDetail">Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com ou sem banner.</span></span>
+        <span id="planMonthlyDetail">Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com banner automático incluso nos modelos que têm banner.</span></span>
         <span class="access-price">R$ 50 → R$ 20/mês</span>
       </label>
       <label class="access-opt" id="planLifetimeOpt">
@@ -1677,7 +1678,9 @@
 
   function currentModel(){return models[Number(modelSelect.value)]||models[0];}
   // Preços pelo painel: plano Mensal = primeira mensalidade R$ 50, depois
-  // R$ 20/mês, sem pagar o preço do aplicativo (com ou sem banner);
+  // R$ 20/mês, sem pagar o preço do aplicativo, com banner automático
+  // incluso nos modelos que têm banner (não existe Mensal sem banner
+  // nesses modelos);
   // plano Vitalício = preço do aplicativo uma única vez, sem mensalidade
   // (com banner 120, sem banner 100). Universal = preço único, sem
   // mensalidade e sem escolha de plano (com banner 100, sem banner 80).
@@ -1690,6 +1693,20 @@
   function bannerChosen(){
     var m=currentModel();
     return !!(m&&bannerModels[m.name]&&bannerValue()==='Sim');
+  }
+  // No plano Mensal pelo painel o banner já vem incluso nos modelos que
+  // têm banner: marca "Sim" sozinho e desativa o "Não" enquanto essa
+  // combinação estiver escolhida (no Vitalício e no universal, volta a
+  // poder escolher sem banner)
+  function syncMonthlyBanner(){
+    var m=currentModel();
+    var included=!!(m&&bannerModels[m.name]&&accessChosen()==='painel'&&planChosen()==='mensal');
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="specBanner"]'),function(r){
+      if(included&&r.value==='Sim')r.checked=true;
+      r.disabled=included&&r.value==='Não';
+      r.closest('label').classList.toggle('sel',r.checked);
+      r.closest('label').classList.toggle('disabled',r.disabled);
+    });
   }
   function accessChosen(){
     var r=document.querySelector('input[name="specAccess"]:checked');
@@ -1742,13 +1759,11 @@
     if(m&&panelOnlyModels[m.name])return [
       {access:'painel',banner:true,plan:'mensal',label:'Painel + banner de Jogos do Dia — Mensal (só pelo painel)'},
       {access:'painel',banner:true,plan:'vitalicio',label:'Painel + banner de Jogos do Dia — Vitalício (só pelo painel)'},
-      {access:'painel',banner:false,plan:'mensal',label:'Painel sem banner — Mensal (só pelo painel)'},
       {access:'painel',banner:false,plan:'vitalicio',label:'Painel sem banner — Vitalício (só pelo painel)'}
     ];
     if(m&&bannerModels[m.name])return [
       {access:'painel',banner:true,plan:'mensal',label:'Painel + banner automático — Mensal'},
       {access:'painel',banner:true,plan:'vitalicio',label:'Painel + banner automático — Vitalício'},
-      {access:'painel',banner:false,plan:'mensal',label:'Painel sem banner — Mensal'},
       {access:'painel',banner:false,plan:'vitalicio',label:'Painel sem banner — Vitalício'},
       {access:'universal',banner:true,plan:null,label:'Universal com banner automático (preço único)'},
       {access:'universal',banner:false,plan:null,label:'Universal sem banner (preço único)'}
@@ -1903,19 +1918,21 @@
     var planMonthlyDetail=document.getElementById('planMonthlyDetail');
     if(planMonthlyDetail)planMonthlyDetail.innerHTML=(m&&noBannerModels[m.name])
       ?'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel. <b style="color:var(--ink)">Sem banner automático</b> neste modelo.'
-      :'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com ou sem banner.';
+      :(m&&bannerModels[m.name])
+      ?'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel, com <b style="color:var(--ink)">banner automático incluso</b>.'
+      :'Primeira mensalidade <b style="color:var(--ink)">R$ 50,00</b>, depois <b style="color:var(--ink)">R$ 20,00/mês</b>. Você <b style="color:var(--ink)">não paga o preço do aplicativo</b> — só a mensalidade do painel.';
     var bannerLabel=bannerField?bannerField.querySelector('.spec-label'):null;
     if(bannerLabel)bannerLabel.innerHTML=((m&&(m.name==='Norte Player'||m.name==='Norte Player PC'))
       ?'Banner automático de Jogos do Dia'
       :'Banner automático')+' <span class="req" aria-hidden="true">*</span>';
     var bannerHint=document.getElementById('specBannerHint');
     if(bannerHint)bannerHint.textContent=(m&&m.name==='Norte Player PC')
-      ?'No Norte Player PC, o banner mostra automaticamente os Jogos do Dia na tela inicial do computador, com os jogos e horários do dia. Vale pelo painel. No plano Mensal, o banner não muda a mensalidade.'
+      ?'No Norte Player PC, o banner mostra automaticamente os Jogos do Dia na tela inicial do computador, com os jogos e horários do dia. Vale pelo painel. No plano Mensal, o banner já vem incluso, sem mudar a mensalidade.'
       :(m&&m.name==='Norte Player')
-      ?'No Norte Player, o banner mostra automaticamente os Jogos do Dia no centro da tela inicial, com os jogos e horários do dia. Vale para o painel e para o universal. No plano Mensal pelo painel, o banner não muda a mensalidade.'
+      ?'No Norte Player, o banner mostra automaticamente os Jogos do Dia no centro da tela inicial, com os jogos e horários do dia. Vale para o painel e para o universal. No plano Mensal pelo painel, o banner já vem incluso, sem mudar a mensalidade.'
       :(m&&m.name==='Kids Player')
-      ?'No Kids Player, o banner gira só com capas de desenhos e filmes infantis — nada de conteúdo adulto. Vale para o painel e para o universal. No plano Mensal pelo painel, o banner não muda a mensalidade.'
-      :'Vale para o painel e para o universal: no universal, o banner gira com as capas dos filmes e séries da lista do cliente. No plano Mensal pelo painel, o banner não muda a mensalidade.';
+      ?'No Kids Player, o banner gira só com capas de desenhos e filmes infantis — nada de conteúdo adulto. Vale para o painel e para o universal. No plano Mensal pelo painel, o banner já vem incluso, sem mudar a mensalidade.'
+      :'Vale para o painel e para o universal: no universal, o banner gira com as capas dos filmes e séries da lista do cliente. No plano Mensal pelo painel, o banner já vem incluso, sem mudar a mensalidade.';
     if(typeof updatePreview==='function')updatePreview();
   }
   modelSelect.addEventListener('change',refreshModel);
@@ -2216,6 +2233,7 @@
     // obrigatório ainda não foi escolhido
     var main=getMainColor()||mainColors[0],bg=getBgColor()||bgColors[0];
     var shape=chosenShape()||'Arredondado';
+    syncMonthlyBanner();
     var m=currentModel();
     var bannerOn=bannerChosen();
     // Cores, fonte e raio entram como variáveis: blocos e ícones mudam na hora
@@ -2397,13 +2415,12 @@
       'Aplicativo para computador Windows 10 e 11, com instalador e versão portátil (não precisa instalar: baixa, clica e abre)',
       'Só pelo painel: você cadastra suas DNS no painel e o cliente final só usa usuário e senha, sem digitar DNS — plano Mensal ou Vitalício',
       'Menu lateral com Início, Ao Vivo, Vídeos, Coleções, Favoritos e Replay',
-      'Banner de Jogos do Dia na tela inicial, com os jogos e horários do dia (opcional na especificação)',
+      'Banner de Jogos do Dia na tela inicial, com os jogos e horários do dia (incluso no plano Mensal pelo painel)',
       'Logo, cor e WhatsApp do revendedor editáveis pelo painel',
       'Botão “Contate seu revendedor” na tela de login, sem número aparecendo na tela',
       'Configurações completas dentro do aplicativo',
       'Painel + banner — Mensal: primeira mensalidade R$ 50,00, depois R$ 20,00/mês, sem pagar o preço do aplicativo',
       'Painel + banner — Vitalício: R$ 120,00 uma única vez, sem mensalidade',
-      'Painel sem banner — Mensal: primeira mensalidade R$ 50,00, depois R$ 20,00/mês, sem pagar o preço do aplicativo',
       'Painel sem banner — Vitalício: R$ 100,00 uma única vez, sem mensalidade',
       'Sua logo vira o ícone do aplicativo no computador',
       'Cores e fonte personalizadas, do seu jeito',
@@ -2430,7 +2447,6 @@
     if(bannerModels[modelName])items.push(
       'Painel + banner — Mensal: primeira mensalidade R$ 50,00, depois R$ 20,00/mês, sem pagar o preço do aplicativo',
       'Painel + banner — Vitalício: R$ 120,00 uma única vez, sem mensalidade',
-      'Painel sem banner — Mensal: primeira mensalidade R$ 50,00, depois R$ 20,00/mês, sem pagar o preço do aplicativo',
       'Painel sem banner — Vitalício: R$ 100,00 uma única vez, sem mensalidade',
       'Universal com banner automático: R$ 100,00, preço único, sem mensalidade',
       'Universal sem banner: R$ 80,00, preço único, sem mensalidade'
