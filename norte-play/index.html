@@ -17,18 +17,27 @@
   .card{background:#0A1428;border:2px solid #144A7A;border-radius:16px;padding:20px;margin-bottom:18px}
   .card h2{font-size:20px;margin-bottom:14px;color:#00CFFF}
   label{display:block;color:#9FC7E8;font-size:13px;margin:10px 0 4px}
-  input{width:100%;background:#02040A;color:#fff;border:2px solid #144A7A;border-radius:10px;padding:12px;font-size:16px}
+  input{width:100%;background:#02040A;color:#fff;border:2px solid #144A7A;border-radius:10px;padding:12px;font-size:16px;color-scheme:dark}
   button{background:#00CFFF;color:#02040A;border:0;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:14px}
   button.ghost{background:#10203F;color:#fff;border:2px solid #144A7A}
   button.danger{background:#FF6B6B;color:#fff}
   button.small{padding:8px 12px;font-size:14px;margin:4px 4px 0 0}
+  button.trial{background:#10203F;color:#00CFFF;border:2px solid #00CFFF}
   .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
   .item{border-top:1px solid #144A7A;padding:12px 0}
-  .muted{color:#9FC7E8;font-size:14px}
-  .msg{padding:12px;border-radius:10px;margin:12px 0;display:none}
+  .muted{color:#9FC7E8;font-size:14px;line-height:1.5}
+  .msg{padding:12px;border-radius:10px;margin:12px 0;display:none;white-space:pre-wrap}
   .msg.ok{background:#06351F}.msg.err{background:#4A1010}
   .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:bold}
   .badge.on{background:#06351F;color:#4ADE80}.badge.off{background:#4A1010;color:#FF6B6B}
+  .badge.trial{background:#0B2A4A;color:#00CFFF}.badge.exp{background:#3A2A06;color:#FBBF24}
+  .switch{display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer}
+  .switch .track{width:52px;height:30px;border-radius:20px;background:#4A1010;border:2px solid #144A7A;position:relative;flex:none}
+  .switch .dot{width:22px;height:22px;border-radius:50%;background:#FF6B6B;position:absolute;top:2px;left:2px;transition:.15s}
+  .switch.on .track{background:#06351F}
+  .switch.on .dot{background:#4ADE80;left:24px}
+  .switch span{font-size:14px;font-weight:bold}
+  textarea{width:100%;background:#02040A;color:#fff;border:2px solid #144A7A;border-radius:10px;padding:12px;font-size:15px;margin-top:10px;min-height:170px}
   footer{color:#9FC7E8;text-align:center;margin-top:24px;font-size:13px}
 </style>
 </head>
@@ -36,14 +45,14 @@
 <div class="wrap">
   <img class="logo" src="logo.png" alt="Norte Play — by Norte Coders">
   <h1>Painel <span>Norte Play</span></h1>
-  <p class="sub">Painel separado do Norte Play: dono cadastra revenda mensal, revenda cadastra cliente final.</p>
+  <p class="sub">Painel separado do Norte Play: dono cadastra revenda mensal, revenda cadastra cliente final. O cliente entra no aplicativo só com usuário e senha — o endereço do servidor (DNS) fica escondido aqui no painel.</p>
   <div id="msg" class="msg"></div>
 
   <div class="card" id="login-card">
     <h2>Entrar</h2>
     <label>E-mail</label><input id="email" type="email" autocomplete="username">
     <label>Senha</label><input id="password" type="password" autocomplete="current-password">
-    <button id="btn-login">Entrar</button>
+    <button id="btn-login">Entrar</button> <button id="btn-forgot" class="ghost">Esqueci a senha</button>
   </div>
 
   <div id="app" style="display:none">
@@ -66,19 +75,19 @@
       </div>
       <div class="row">
         <div><label>Senha da revenda</label><input id="r-password" type="text"></div>
-        <div><label>WhatsApp</label><input id="r-whats"></div>
-        <div><label>Marca dela no aplicativo</label><input id="r-brand" placeholder="Norte Play"></div>
+        <div><label>WhatsApp (suporte dela)</label><input id="r-whats"></div>
       </div>
+      <p class="muted" style="margin-top:8px">A marca é fixa: aplicativo Norte Play, com a logo e o ícone da Norte Coders. Não tem opção de trocar.</p>
       <button id="btn-create-reseller">Cadastrar revenda (1 mês)</button>
       <h2 style="margin-top:26px">Revendas</h2>
       <div id="resellers"></div>
     </div>
 
-    <div class="card" id="brand-card" style="display:none">
-      <h2>Minha marca no aplicativo</h2>
-      <label>Nome da marca</label><input id="b-name">
-      <p class="muted" style="margin-top:8px">A logo e o ícone do Norte Play são fixos (marca Norte Coders) e não podem ser alterados.</p>
-      <button id="btn-brand">Salvar marca</button>
+    <div class="card" id="support-card" style="display:none">
+      <h2>Meu suporte</h2>
+      <label>Meu WhatsApp (vai na mensagem para o cliente)</label><input id="s-whats" placeholder="Ex.: 93 99208-4808">
+      <p class="muted" style="margin-top:8px">A marca é fixa: aplicativo Norte Play, com a logo e o ícone da Norte Coders. Não tem opção de trocar.</p>
+      <button id="btn-support">Salvar meu WhatsApp</button>
     </div>
 
     <div class="card" id="clients-card" style="display:none">
@@ -88,8 +97,19 @@
         <div><label>Login</label><input id="c-login"></div>
         <div><label>Senha</label><input id="c-password"></div>
       </div>
-      <label>URL do servidor (DNS)</label><input id="c-url" placeholder="http://servidor:porta">
+      <label>URL do servidor (DNS) — só você vê, o cliente nunca digita</label><input id="c-url" placeholder="http://servidor:porta">
+      <label>Validade do cliente (opcional)</label><input id="c-expires" type="date">
       <button id="btn-create-client">Cadastrar cliente</button>
+      <h2 style="margin-top:26px">Teste grátis com um toque</h2>
+      <p class="muted">Preencha a URL acima (login e senha podem ficar vazios: o painel cria sozinho) e toque no tempo do teste. Quando o tempo acabar, o teste bloqueia sozinho.</p>
+      <button class="trial" data-trial="2">Teste grátis 2 horas</button>
+      <button class="trial" data-trial="4">Teste grátis 4 horas</button>
+      <button class="trial" data-trial="12">Teste grátis 12 horas</button>
+      <div id="msgbox-wrap" style="display:none">
+        <label>Mensagem pronta — é só copiar e mandar para o cliente</label>
+        <textarea id="msgbox" readonly></textarea>
+        <button id="btn-copy-msg">Copiar mensagem</button>
+      </div>
       <div id="clients" style="margin-top:16px"></div>
     </div>
   </div>
@@ -102,10 +122,49 @@ const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const OWNER='mozervasconcelos6968@gmail.com';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let me=null,isOwner=false,myRow=null;
+let me=null,isOwner=false,myRow=null,clientsCache=[];
 function msg(t,ok){const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.style.display='block';window.scrollTo(0,0);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtDate(d){if(!d)return 'sem validade';const p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function fmtDateTime(d){if(!d)return 'sem validade';const dt=new Date(d);if(isNaN(dt))return fmtDate(d);
+  const p=n=>String(n).padStart(2,'0');
+  return p(dt.getDate())+'/'+p(dt.getMonth()+1)+'/'+dt.getFullYear()+' às '+p(dt.getHours())+':'+p(dt.getMinutes());}
+function statusOf(c){
+  if(c.blocked||c.app_enabled===false)return{t:'bloqueado',cls:'off'};
+  if(c.expires_at&&new Date(c.expires_at)<new Date())return{t:c.is_trial?'teste vencido':'vencido',cls:'exp'};
+  if(c.is_trial)return{t:'teste'+(c.trial_hours?' '+c.trial_hours+'h':''),cls:'trial'};
+  return{t:'ativo',cls:'on'};
+}
+function suporteTxt(){
+  const w=String((myRow&&myRow.whatsapp)||'').replace(/\D/g,'');
+  if(!w)return 'Suporte: fale comigo por aqui.';
+  const n=w.length>=12?w.slice(2):w;
+  const f=n.length===11?'('+n.slice(0,2)+') '+n.slice(2,7)+'-'+n.slice(7):n;
+  return 'Suporte: '+f;
+}
+function messageFor(c){
+  const nome=c.name?(' '+String(c.name).split(' ')[0]):'';
+  const validade=c.is_trial?('Teste grátis de '+(c.trial_hours||'')+' horas, válido até '+fmtDateTime(c.expires_at))
+    :(c.expires_at?('Validade: até '+fmtDate(c.expires_at)):'Validade: sem data para vencer');
+  return 'Olá'+nome+'! Seu acesso ao aplicativo Norte Play está pronto. 👇\n\n'+
+    '📺 Aplicativo: Norte Play\n'+
+    '👤 Usuário: '+c.login+'\n'+
+    '🔑 Senha: '+c.password+'\n'+
+    '📅 '+validade+'\n\n'+
+    'É só abrir o aplicativo Norte Play e entrar com o usuário e a senha. Não precisa digitar nenhum endereço.\n'+
+    suporteTxt();
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}
+  catch(e){const ta=$('msgbox');ta.value=t;$('msgbox-wrap').style.display='block';ta.select();
+    try{document.execCommand('copy');return true;}catch(e2){return false;}}
+}
+function showMessage(c){
+  $('msgbox').value=messageFor(c);
+  $('msgbox-wrap').style.display='block';
+}
+function genLogin(){return 'teste'+Math.floor(1000+Math.random()*9000);}
+function genPass(){return String(Math.floor(100000+Math.random()*900000));}
 async function npAdmin(body){
   const {data:{session}}=await sb.auth.getSession();
   const r=await fetch(SUPABASE_URL+'/functions/v1/np-admin',{method:'POST',
@@ -125,10 +184,10 @@ async function load(){
   $('who').textContent=isOwner?'Dono — Norte Play':(row.name||row.email);
   $('who-sub').textContent=isOwner?user.email:('Validade: '+fmtDate(row.expires_at)+(row.blocked?' • BLOQUEADA':''));
   $('owner-card').style.display=isOwner?'block':'none';
-  $('brand-card').style.display=isOwner?'none':'block';
+  $('support-card').style.display=isOwner?'none':'block';
   $('clients-card').style.display=isOwner?'none':'block';
   if(isOwner){await loadPrice();await loadResellers();}
-  else{$('b-name').value=row.brand_name||'';await loadClients();}
+  else{$('s-whats').value=row.whatsapp||'';await loadClients();}
 }
 async function loadPrice(){
   const {data}=await sb.from('np_settings').select('*').eq('id',1).maybeSingle();
@@ -143,26 +202,60 @@ async function loadResellers(){
     const venc=r.expires_at&&r.expires_at<new Date().toISOString().slice(0,10);
     const on=!r.blocked&&!venc;
     return '<div class="item"><b>'+esc(r.name||r.email)+'</b> <span class="badge '+(on?'on':'off')+'">'+(r.blocked?'bloqueada':venc?'vencida':'ativa')+'</span>'+
-    '<div class="muted">'+esc(r.email)+' • marca: '+esc(r.brand_name)+' • validade: '+fmtDate(r.expires_at)+'</div>'+
+    '<div class="muted">'+esc(r.email)+' • validade: '+fmtDate(r.expires_at)+'</div>'+
     '<button class="small" data-act="renew" data-id="'+r.user_id+'">Renovar 1 mês</button>'+
     '<button class="small ghost" data-act="block" data-id="'+r.user_id+'" data-v="'+(r.blocked?'0':'1')+'">'+(r.blocked?'Desbloquear':'Bloquear')+'</button>'+
     '<button class="small danger" data-act="del" data-id="'+r.user_id+'">Excluir</button></div>';
   }).join('')||'<p class="muted">Nenhuma revenda ainda.</p>';
 }
 async function loadClients(){
-  const {data,error}=await sb.from('np_clients').select('*').eq('reseller_id',me.id).order('created_at');
+  const {data,error}=await sb.from('np_clients').select('*').eq('reseller_id',me.id).order('created_at',{ascending:false});
   if(error){msg('Não consegui carregar os clientes.',false);return;}
-  $('clients').innerHTML=(data||[]).map(c=>'<div class="item"><b>'+esc(c.name||c.login)+'</b> '+
-    '<span class="badge '+(c.blocked?'off':'on')+'">'+(c.blocked?'bloqueado':'ativo')+'</span>'+
-    '<div class="muted">Login: '+esc(c.login)+' • Senha: '+esc(c.password)+'<br>URL: '+esc(c.url)+'</div>'+
-    '<button class="small ghost" data-cact="block" data-id="'+c.id+'" data-v="'+(c.blocked?'0':'1')+'">'+(c.blocked?'Desbloquear':'Bloquear')+'</button>'+
-    '<button class="small danger" data-cact="del" data-id="'+c.id+'">Excluir</button></div>'
-  ).join('')||'<p class="muted">Nenhum cliente ainda.</p>';
+  clientsCache=data||[];
+  $('clients').innerHTML=clientsCache.map(c=>{
+    const st=statusOf(c);
+    const on=c.app_enabled!==false&&!c.blocked;
+    const validade=c.expires_at?(c.is_trial?fmtDateTime(c.expires_at):fmtDate(c.expires_at)):'sem validade';
+    const device=c.device_name?esc(c.device_name)+(c.last_seen_at?' • último acesso: '+fmtDateTime(c.last_seen_at):''):'ainda sem registro';
+    return '<div class="item"><b>'+esc(c.name||c.login)+'</b> <span class="badge '+st.cls+'">'+st.t+'</span>'+
+    '<div class="muted">Usuário: '+esc(c.login)+' • Senha: '+esc(c.password)+
+    '<br>Validade: '+validade+
+    '<br>📱 Dispositivo: '+device+
+    '<br>URL (só você vê): '+esc(c.url)+'</div>'+
+    '<div class="switch '+(on?'on':'')+'" data-cact="toggle" data-id="'+c.id+'" data-v="'+(on?'0':'1')+'" role="switch" aria-checked="'+on+'">'+
+      '<div class="track"><div class="dot"></div></div><span>Aplicativo Norte Play: '+(on?'ativado':'desativado')+'</span></div>'+
+    '<button class="small" data-cact="copy" data-id="'+c.id+'">Copiar mensagem</button>'+
+    '<button class="small ghost" data-cact="renew30" data-id="'+c.id+'">Renovar +30 dias</button>'+
+    '<button class="small danger" data-cact="del" data-id="'+c.id+'">Excluir</button></div>';
+  }).join('')||'<p class="muted">Nenhum cliente ainda.</p>';
+}
+async function createClient(trialHours){
+  const url=$('c-url').value.trim();
+  let login=$('c-login').value.trim(),password=$('c-password').value;
+  if(trialHours){if(!login)login=genLogin();if(!password)password=genPass();}
+  if(!login||!password||!url){msg(trialHours?'Preencha a URL do servidor para criar o teste.':'Preencha login, senha e URL do cliente.',false);return;}
+  const row={reseller_id:me.id,name:$('c-name').value.trim(),login,password,url,app_enabled:true,blocked:false,
+    is_trial:!!trialHours,trial_hours:trialHours||null,
+    expires_at:trialHours?new Date(Date.now()+trialHours*3600*1000).toISOString()
+      :($('c-expires').value?new Date($('c-expires').value+'T23:59:59').toISOString():null)};
+  const {data,error}=await sb.from('np_clients').insert(row).select().single();
+  if(error){msg(error.message&&error.message.includes('duplicate')?'Este login já existe. Use outro.':'Não consegui cadastrar. Confira e tente de novo.',false);return;}
+  msg(trialHours?('Teste grátis de '+trialHours+' horas criado ✅ vence em '+fmtDateTime(data.expires_at)+' e bloqueia sozinho.')
+    :'Cliente cadastrado ✅ ele entra no Norte Play só com usuário e senha.',true);
+  showMessage(data);
+  $('c-name').value='';$('c-login').value='';$('c-password').value='';$('c-expires').value='';
+  loadClients();
 }
 $('btn-login').onclick=async()=>{
   const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
   if(error){msg('E-mail ou senha incorretos.',false);return;}
   msg('Entrou ✅',true);load();
+};
+$('btn-forgot').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!email){msg('Digite seu e-mail primeiro e toque em Esqueci a senha.',false);return;}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  msg(error?'Não consegui enviar o e-mail de recuperação. Tente de novo.':'Enviamos um e-mail para '+email+'. Abra o link dele para criar uma senha nova.',!error);
 };
 $('btn-logout').onclick=async()=>{await sb.auth.signOut();load();};
 $('btn-price').onclick=async()=>{
@@ -171,7 +264,7 @@ $('btn-price').onclick=async()=>{
 };
 $('btn-create-reseller').onclick=async()=>{
   const r=await npAdmin({action:'create_reseller',name:$('r-name').value,email:$('r-email').value,
-    password:$('r-password').value,whatsapp:$('r-whats').value,brand_name:$('r-brand').value||'Norte Play'});
+    password:$('r-password').value,whatsapp:$('r-whats').value});
   msg(r.message||'Feito.',!!r.ok);if(r.ok)loadResellers();
 };
 $('resellers').onclick=async e=>{
@@ -183,27 +276,54 @@ $('resellers').onclick=async e=>{
     :{action:'delete_reseller',user_id:id};
   const r=await npAdmin(body);msg(r.message||'Feito.',!!r.ok);loadResellers();
 };
-$('btn-brand').onclick=async()=>{
-  const {error}=await sb.from('np_resellers').update({brand_name:$('b-name').value.trim()||'Norte Play'}).eq('user_id',me.id);
-  msg(error?'Não consegui salvar a marca.':'Marca salva ✅ o aplicativo abre com a sua marca pelo login do cliente.',!error);
+$('btn-support').onclick=async()=>{
+  const whats=$('s-whats').value.replace(/\D/g,'');
+  const {error}=await sb.from('np_resellers').update({whatsapp:whats||null}).eq('user_id',me.id);
+  if(!error&&myRow)myRow.whatsapp=whats||null;
+  msg(error?'Não consegui salvar seu WhatsApp.':'WhatsApp salvo ✅ ele vai na mensagem para o cliente.',!error);
 };
-$('btn-create-client').onclick=async()=>{
-  const login=$('c-login').value.trim(),password=$('c-password').value,url=$('c-url').value.trim();
-  if(!login||!password||!url){msg('Preencha login, senha e URL do cliente.',false);return;}
-  const {error}=await sb.from('np_clients').insert({reseller_id:me.id,name:$('c-name').value.trim(),login,password,url});
-  if(error){msg(error.message&&error.message.includes('duplicate')?'Este login já existe. Use outro.':'Não consegui cadastrar o cliente.',false);return;}
-  msg('Cliente cadastrado ✅ ele entra no Norte Play só com login e senha.',true);loadClients();
+$('btn-create-client').onclick=()=>createClient(0);
+document.querySelectorAll('[data-trial]').forEach(b=>b.onclick=()=>createClient(Number(b.dataset.trial)));
+$('btn-copy-msg').onclick=async()=>{
+  const ok=await copyText($('msgbox').value);
+  msg(ok?'Mensagem copiada ✅ é só colar no WhatsApp do cliente.':'Selecione a mensagem e copie.',ok);
 };
 $('clients').onclick=async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cact==='del'){
+  const el=e.target.closest('[data-cact]');if(!el)return;
+  const c=clientsCache.find(x=>x.id===el.dataset.id);
+  if(el.dataset.cact==='del'){
     if(!confirm('Excluir este cliente?'))return;
-    await sb.from('np_clients').delete().eq('id',b.dataset.id);
-  }else{
-    await sb.from('np_clients').update({blocked:b.dataset.v==='1'}).eq('id',b.dataset.id);
+    await sb.from('np_clients').delete().eq('id',el.dataset.id);
+  }else if(el.dataset.cact==='toggle'){
+    const on=el.dataset.v==='1';
+    const {error}=await sb.from('np_clients').update({app_enabled:on,blocked:false}).eq('id',el.dataset.id);
+    msg(error?'Não consegui mudar agora. Tente de novo.'
+      :(on?'Aplicativo ativado para este cliente ✅':'Aplicativo desativado: este cliente não entra mais, mesmo com a senha certa.'),!error);
+  }else if(el.dataset.cact==='copy'&&c){
+    showMessage(c);
+    const ok=await copyText(messageFor(c));
+    msg(ok?'Mensagem copiada ✅ é só colar no WhatsApp do cliente.':'Mensagem pronta abaixo: selecione e copie.',ok);
+    return;
+  }else if(el.dataset.cact==='renew30'&&c){
+    const base=c.expires_at&&new Date(c.expires_at)>new Date()?new Date(c.expires_at):new Date();
+    base.setDate(base.getDate()+30);
+    const {data,error}=await sb.from('np_clients')
+      .update({expires_at:base.toISOString(),is_trial:false,trial_hours:null,app_enabled:true,blocked:false})
+      .eq('id',c.id).select().single();
+    if(error){msg('Não consegui renovar agora. Tente de novo.',false);return;}
+    msg('Renovado por 30 dias ✅ nova validade: '+fmtDate(data.expires_at)+'.',true);
+    showMessage(data);
   }
   loadClients();
 };
+if(location.hash.includes('type=recovery')){
+  sb.auth.onAuthStateChange(async(event)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      const nova=prompt('Digite sua senha nova do painel:');
+      if(nova){const {error}=await sb.auth.updateUser({password:nova});msg(error?'Não consegui trocar a senha.':'Senha trocada ✅ já pode entrar.',!error);load();}
+    }
+  });
+}
 load();
 </script>
 </body>
