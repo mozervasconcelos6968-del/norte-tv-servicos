@@ -85,8 +85,8 @@ function vCliente(){const c=sel>=100?clientesAgentes[sel-100]:clientes[sel];cons
  +'<div class="switch '+(on?'on':'')+'" onclick="toast(\'Modelo: interruptor do aplicativo deste cliente\')"><div class="track"><div class="dot"></div></div><span>Aplicativo Norte Play: '+(on?'ativado':'desativado')+'</span></div>'
  +'<button class="btn ghost small" onclick="toast(\'Modelo: editar cliente\')">✏️ Editar cliente</button>'
  +'<button class="btn small" onclick="toast(\'Modelo: mensagem copiada ✅\')">Copiar mensagem</button>'
- +"<button class=\"btn ghost small\" onclick=\"toast('Modelo: renovado Mensal incluso, +1 mês ✅')\">Renovar Mensal (incluso)</button>"
- +"<button class=\"btn ghost small\" onclick=\"toast('Modelo: renovado Anual R$ 15,00 à parte, +1 ano ✅')\">Renovar Anual R$ 15,00</button></div>'
+ +'<button class="btn ghost small" onclick="toast(\'Modelo: renovado Mensal incluso, +1 mês ✅\')">Renovar Mensal (incluso)</button>'
+ +'<button class="btn ghost small" onclick="toast(\'Modelo: renovado Anual R$ 15,00 à parte, +1 ano ✅\')">Renovar Anual R$ 15,00</button></div>'
  +'<div class="statgrid"><div class="stat"><div class="t">🛡️ Assinatura</div><div class="v">'+(c.status==='ativo'?'Ativo':c.status)+'</div><div class="muted">Validade: '+c.validade+'</div></div>'
  +'<div class="stat"><div class="t">📱 Dispositivos</div><div class="v">'+dispositivos.length+'<span class="muted"> / 5</span></div></div>'
  +'<div class="stat"><div class="t">📋 Listas</div><div class="v">1</div></div>'
