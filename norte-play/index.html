@@ -80,7 +80,7 @@ const OWNER='mozervasconcelos6968@gmail.com';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let me=null,isOwner=false,myRow=null,screen='clientes',clientTab='meus',detailTab='listas';
-let clients=[],agents=[],domains=[],tickets=[],audit=[],priceNow=null,sel=null,selLists=[],selDevices=[],selProfiles=[],showPass=false,msgBox='',search='';
+let clients=[],agents=[],domains=[],tickets=[],audit=[],priceNow=null,annualPrice=15,sel=null,selLists=[],selDevices=[],selProfiles=[],showPass=false,msgBox='',search='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtDate(d){if(!d)return 'sem validade';const p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
 function fmtDT(d){if(!d)return 'sem validade';const dt=new Date(d);if(isNaN(dt))return fmtDate(d);const p=n=>String(n).padStart(2,'0');return p(dt.getDate())+'/'+p(dt.getMonth()+1)+'/'+dt.getFullYear()+' às '+p(dt.getHours())+':'+p(dt.getMinutes());}
@@ -93,8 +93,10 @@ function available(){if(!myRow||myRow.user_quota==null)return null;const sub=sub
 function agentUsed(id){return clients.filter(c=>c.reseller_id===id).length;}
 function domainUrl(d){return d.protocol+'://'+d.domain+(d.port?':'+d.port:'');}
 function suporteTxt(){const w=String((myRow&&myRow.whatsapp)||'').replace(/\D/g,'');if(!w)return 'Suporte: fale comigo por aqui.';const n=w.length>=12?w.slice(2):w;return 'Suporte: '+(n.length===11?'('+n.slice(0,2)+') '+n.slice(2,7)+'-'+n.slice(7):n);}
+function money(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
+function planLabel(c){return c.is_trial?'Teste grátis':c.plan==='anual'?('Anual '+money(annualPrice)+' à parte'):c.plan==='mensal'?'Mensal (incluso no plano do painel)':'—';}
 function messageFor(c){const nome=c.name?(' '+String(c.name).split(' ')[0]):'';const validade=c.is_trial?('Teste grátis de '+(c.trial_hours||'')+' horas, válido até '+fmtDT(c.expires_at)):(c.expires_at?('Validade: até '+fmtDate(c.expires_at)):'Validade: sem data para vencer');
-return 'Olá'+nome+'! Seu acesso ao aplicativo Norte Play está pronto. 👇\n\n📺 Aplicativo: Norte Play\n👤 Usuário: '+c.login+'\n🔑 Senha: '+c.password+'\n📅 '+validade+'\n\nÉ só abrir o aplicativo Norte Play e entrar com o usuário e a senha. Não precisa digitar nenhum endereço.\n'+suporteTxt();}
+return 'Olá'+nome+'! Seu acesso ao aplicativo Norte Play está pronto. 👇\n\n📺 Aplicativo: Norte Play\n👤 Usuário: '+c.login+'\n🔑 Senha: '+c.password+'\n📅 '+validade+(c.plan&&!c.is_trial?'\n💳 Plano: '+planLabel(c):'')+'\n\nÉ só abrir o aplicativo Norte Play e entrar com o usuário e a senha. Não precisa digitar nenhum endereço.\n'+suporteTxt();}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){return false;}}
 function genLogin(){return 'teste'+Math.floor(1000+Math.random()*9000);}
 function genPass(){return String(Math.floor(100000+Math.random()*900000));}
@@ -114,7 +116,7 @@ async function loadAll(){
     sb.from('np_tickets').select('*').order('created_at',{ascending:false}),
     sb.from('np_settings').select('*').eq('id',1).maybeSingle()]);
   agents=rs.data||[];clients=cs.data||[];domains=ds.data||[];tickets=tk.data||[];
-  priceNow=st.data&&st.data.monthly_price;
+  priceNow=st.data&&st.data.monthly_price;annualPrice=st.data&&st.data.annual_price!=null?Number(st.data.annual_price):15;
   myRow=agents.find(a=>a.user_id===me.id)||myRow;
   if(sel){const fresh=clients.find(c=>c.id===sel.id);if(fresh)sel=fresh;}
 }
@@ -153,7 +155,9 @@ function clientFormHtml(){
   +'<div class="row"><div><label>Login</label><input id="c-login"></div><div><label>Senha</label><input id="c-password"></div></div>'
   +'<label>Domínio</label><select id="c-domain">'+domainOptions()+'</select>'
   +'<label>URL do servidor (se não escolher domínio)</label><input id="c-url" placeholder="http://servidor:porta">'
-  +'<label>Validade (opcional)</label><input id="c-expires" type="date">'
+  +'<label>Plano para ativar o cliente</label><select id="c-plan"><option value="mensal">Mensal — incluso no plano do painel (vence em 1 mês)</option><option value="anual">Anual — '+money(annualPrice)+' à parte (vence em 1 ano)</option><option value="">Sem plano / validade manual abaixo</option></select>'
+  +'<p class="muted">Os aplicativos Norte Play de TV (Samsung, LG, Roku) e Windows não são vendidos separados: só funcionam pelo painel Norte Play. Mensal já incluso no plano do painel; anual '+money(annualPrice)+' à parte.</p>'
+  +'<label>Validade manual (opcional, se não usar plano)</label><input id="c-expires" type="date">'
   +'<button class="btn" data-act="create-client">Adicionar cliente</button>'
   +'<h2 style="margin-top:24px">Teste grátis com um toque</h2><p class="muted">Escolha o domínio/URL acima (login e senha podem ficar vazios: o painel cria sozinho). Quando o tempo acabar, o teste bloqueia sozinho.</p>'
   +'<button class="btn trial small" data-act="trial" data-h="2">Teste 2 horas</button><button class="btn trial small" data-act="trial" data-h="4">Teste 4 horas</button><button class="btn trial small" data-act="trial" data-h="12">Teste 12 horas</button>'
@@ -189,12 +193,13 @@ function screenCliente(){
     +'<div class="switch '+(on?'on':'')+'" data-act="toggle-app" role="switch" aria-checked="'+on+'"><div class="track"><div class="dot"></div></div><span>Aplicativo Norte Play: '+(on?'ativado':'desativado')+'</span></div>'
     +'<button class="btn ghost small" data-act="edit-client">✏️ Editar cliente</button>'
     +'<button class="btn small" data-act="copy-client-msg">Copiar mensagem</button>'
-    +'<button class="btn ghost small" data-act="renew30">Renovar +30 dias</button>'
+    +'<button class="btn ghost small" data-act="renew-plan" data-plan="mensal">Renovar Mensal (incluso)</button>'
+    +'<button class="btn ghost small" data-act="renew-plan" data-plan="anual">Renovar Anual '+money(annualPrice)+'</button>'
     +'<button class="btn danger small" data-act="delete-client">Excluir cliente</button>'
     +(msgBox?'<label>Mensagem pronta</label><textarea id="msgbox" readonly>'+esc(msgBox)+'</textarea>':'')
     +'</div>';
   h+='<div class="statgrid">'
-    +'<div class="stat"><div class="t">🛡️ Assinatura</div><div class="v">'+(st.t==='ativo'?'Ativo':st.t)+'</div><div class="muted">Validade: '+(c.expires_at?(c.is_trial?fmtDT(c.expires_at):fmtDate(c.expires_at)):'sem validade')+'</div></div>'
+    +'<div class="stat"><div class="t">🛡️ Assinatura</div><div class="v">'+(st.t==='ativo'?'Ativo':st.t)+'</div><div class="muted">Plano: '+planLabel(c)+'<br>Validade: '+(c.expires_at?(c.is_trial?fmtDT(c.expires_at):fmtDate(c.expires_at)):'sem validade')+'</div></div>'
     +'<div class="stat"><div class="t">📱 Dispositivos</div><div class="v">'+selDevices.length+'<span class="muted"> / '+(c.device_limit||5)+'</span></div></div>'
     +'<div class="stat"><div class="t">📋 Listas</div><div class="v">'+(1+selLists.length)+'</div></div>'
     +'<div class="stat"><div class="t">👥 Perfis</div><div class="v">'+selProfiles.length+'<span class="muted"> / '+(c.profile_limit||3)+'</span></div></div></div>';
@@ -243,9 +248,10 @@ function screenAgentes(){
   const av=available();
   let h='<h1>Agentes</h1><p class="sub">Agente recebe uma <b>quantidade de usuários</b>: cada cliente dele consome 1 e os disponíveis diminuem. Não é crédito de dinheiro.</p>';
   if(isOwner){
-    h+='<div class="card"><h2>Dono — preço mensal do agente</h2><p class="muted">'+(priceNow?('Preço atual: R$ '+Number(priceNow).toFixed(2).replace('.',',')+'/mês por agente.'):'Preço mensal ainda não definido.')+'</p>'
-      +'<label>Preço por mês (R$) — deixe vazio para apagar</label><input id="price" type="number" step="0.01" min="0" value="'+(priceNow||'')+'" placeholder="Ex.: 30,00">'
-      +'<button class="btn" data-act="save-price">Salvar preço</button></div>';
+    h+='<div class="card"><h2>Dono — preços do Norte Play</h2><p class="muted">Mensal: '+(priceNow?('R$ '+Number(priceNow).toFixed(2).replace('.',',')+'/mês'):'ainda não definido')+' (incluso no plano do painel) • Anual: '+money(annualPrice)+' à parte.<br>Os aplicativos de TV (Samsung, LG, Roku) e Windows não são vendidos separados: só pelo painel Norte Play.</p>'
+      +'<label>Preço mensal (R$) — deixe vazio para apagar</label><input id="price" type="number" step="0.01" min="0" value="'+(priceNow||'')+'" placeholder="Ex.: 30,00">'
+      +'<label>Preço anual (R$)</label><input id="price-annual" type="number" step="0.01" min="0" value="'+annualPrice+'">'
+      +'<button class="btn" data-act="save-price">Salvar preços</button></div>';
   }
   h+='<div class="card"><h2>Adicionar agente</h2>'
     +'<div class="row"><div><label>Nome</label><input id="a-name" placeholder="Nome"></div><div><label>Sobrenome</label><input id="a-last" placeholder="Sobrenome"></div></div>'
@@ -398,10 +404,12 @@ async function createClient(trialHours){
   let login=$('c-login').value.trim(),password=$('c-password').value;
   if(trialHours){if(!login)login=genLogin();if(!password)password=genPass();}
   if(!login||!password||!url)return msg(trialHours?'Escolha o domínio ou preencha a URL para criar o teste.':'Preencha login, senha e domínio/URL do cliente.',false);
+  const plan=trialHours?'teste':($('c-plan').value||null);
+  const planExpiry=()=>{const d=new Date();if(plan==='anual')d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+1);return d.toISOString();};
   const row={reseller_id:me.id,name:$('c-name').value.trim(),email:$('c-email').value.trim()||null,login,password,url,
-    domain_id:dom?dom.id:null,app_enabled:true,blocked:false,is_trial:!!trialHours,trial_hours:trialHours||null,
+    domain_id:dom?dom.id:null,app_enabled:true,blocked:false,is_trial:!!trialHours,trial_hours:trialHours||null,plan,
     expires_at:trialHours?new Date(Date.now()+trialHours*3600*1000).toISOString()
-      :($('c-expires').value?new Date($('c-expires').value+'T23:59:59').toISOString():null)};
+      :(plan?planExpiry():($('c-expires').value?new Date($('c-expires').value+'T23:59:59').toISOString():null))};
   const{data,error}=await sb.from('np_clients').insert(row).select().single();
   if(error)return msg(/limite_usuarios/.test(error.message)?'Sua quantidade de usuários acabou. Peça mais quantidade para quem cadastrou você.'
     :(/duplicate/.test(error.message)?'Este login já existe. Use outro.':'Não consegui cadastrar. Confira e tente de novo.'),false);
@@ -409,7 +417,7 @@ async function createClient(trialHours){
   msgBox=messageFor(data);
   await loadAll();
   msg(trialHours?('Teste grátis de '+trialHours+' horas criado ✅ vence em '+fmtDT(data.expires_at)+' e bloqueia sozinho.')
-    :'Cliente cadastrado ✅ ele entra no Norte Play só com usuário e senha.',true);
+    :('Cliente ativado no plano '+planLabel(data)+' ✅ validade até '+fmtDate(data.expires_at)+'. Ele entra no Norte Play só com usuário e senha.'),true);
 }
 document.addEventListener('click',async e=>{
   const nav=e.target.closest('[data-nav]');
@@ -457,13 +465,14 @@ document.addEventListener('click',async e=>{
     if(error)return msg('Não consegui salvar o cliente.',false);
     await auditLog('Cliente editado',nome||sel.login);await loadAll();msg('Cliente salvo ✅',true);
   }
-  else if(act==='renew30'){
+  else if(act==='renew-plan'){
+    const plan=el.dataset.plan;
     const base=sel.expires_at&&new Date(sel.expires_at)>new Date()?new Date(sel.expires_at):new Date();
-    base.setDate(base.getDate()+30);
-    const{data,error}=await sb.from('np_clients').update({expires_at:base.toISOString(),is_trial:false,trial_hours:null,app_enabled:true,blocked:false}).eq('id',sel.id).select().single();
+    if(plan==='anual')base.setFullYear(base.getFullYear()+1);else base.setMonth(base.getMonth()+1);
+    const{data,error}=await sb.from('np_clients').update({expires_at:base.toISOString(),is_trial:false,trial_hours:null,plan,app_enabled:true,blocked:false}).eq('id',sel.id).select().single();
     if(error)return msg('Não consegui renovar agora.',false);
-    await auditLog('Cliente renovado +30 dias',sel.name||sel.login);msgBox=messageFor(data);await loadAll();
-    msg('Renovado por 30 dias ✅ nova validade: '+fmtDate(data.expires_at)+'.',true);
+    await auditLog('Cliente renovado '+plan,sel.name||sel.login);msgBox=messageFor(data);await loadAll();
+    msg('Renovado no plano '+planLabel(data)+' ✅ nova validade: '+fmtDate(data.expires_at)+'.',true);
   }
   else if(act==='delete-client'){
     if(!await askConfirm('Excluir cliente','Excluir '+(sel.name||sel.login)+'? Isso libera 1 usuário da sua quantidade.'))return;
@@ -528,7 +537,7 @@ document.addEventListener('click',async e=>{
   }
   else if(act==='toggle-admin-form'){adminForm=!adminForm;el.classList.toggle('on',adminForm);}
   else if(act==='save-price'){
-    const r=await npAdmin({action:'set_price',monthly_price:$('price').value});
+    const r=await npAdmin({action:'set_price',monthly_price:$('price').value,annual_price:$('price-annual').value});
     await loadAll();msg(r.message||'Feito.',!!r.ok);
   }
   else if(act==='create-agent'){
