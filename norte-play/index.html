@@ -95,7 +95,7 @@ function domainUrl(d){return d.protocol+'://'+d.domain+(d.port?':'+d.port:'');}
 function suporteTxt(){const w=String((myRow&&myRow.whatsapp)||'').replace(/\D/g,'');if(!w)return 'Suporte: fale comigo por aqui.';const n=w.length>=12?w.slice(2):w;return 'Suporte: '+(n.length===11?'('+n.slice(0,2)+') '+n.slice(2,7)+'-'+n.slice(7):n);}
 function money(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
 function planLabel(c){return c.is_trial?'Teste grátis':c.plan==='anual'?('Anual '+money(annualPrice)+' à parte'):c.plan==='mensal'?'Mensal (incluso no plano do painel)':'—';}
-function messageFor(c){const nome=c.name?(' '+String(c.name).split(' ')[0]):'';const validade=c.is_trial?('Teste grátis de '+(c.trial_hours||'')+' horas, válido até '+fmtDT(c.expires_at)):(c.expires_at?('Validade: até '+fmtDate(c.expires_at)):'Validade: sem data para vencer');
+function messageFor(c){const nome=c.name?(' '+String(c.name).split(' ')[0]):'';const validade=c.is_trial?('Teste grátis do aplicativo por '+(c.trial_hours||3)+' horas (sem lista de reprodução), válido até '+fmtDT(c.expires_at)):(c.expires_at?('Validade: até '+fmtDate(c.expires_at)):'Validade: sem data para vencer');
 return 'Olá'+nome+'! Seu acesso ao aplicativo Norte Play está pronto. 👇\n\n📺 Aplicativo: Norte Play\n👤 Usuário: '+c.login+'\n🔑 Senha: '+c.password+'\n📅 '+validade+(c.plan&&!c.is_trial?'\n💳 Plano: '+planLabel(c):'')+'\n\nÉ só abrir o aplicativo Norte Play e entrar com o usuário e a senha. Não precisa digitar nenhum endereço.\n'+suporteTxt();}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){return false;}}
 function genLogin(){return 'teste'+Math.floor(1000+Math.random()*9000);}
@@ -159,8 +159,8 @@ function clientFormHtml(){
   +'<p class="muted">Os aplicativos Norte Play de TV (Samsung, LG, Roku) e Windows não são vendidos separados: só funcionam pelo painel Norte Play. Mensal já incluso no plano do painel; anual '+money(annualPrice)+' à parte.</p>'
   +'<label>Validade manual (opcional, se não usar plano)</label><input id="c-expires" type="date">'
   +'<button class="btn" data-act="create-client">Adicionar cliente</button>'
-  +'<h2 style="margin-top:24px">Teste grátis com um toque</h2><p class="muted">Escolha o domínio/URL acima (login e senha podem ficar vazios: o painel cria sozinho). Quando o tempo acabar, o teste bloqueia sozinho.</p>'
-  +'<button class="btn trial small" data-act="trial" data-h="2">Teste 2 horas</button><button class="btn trial small" data-act="trial" data-h="4">Teste 4 horas</button><button class="btn trial small" data-act="trial" data-h="12">Teste 12 horas</button>'
+  +'<h2 style="margin-top:24px">Teste grátis do aplicativo — 3 horas</h2><p class="muted">Teste só do aplicativo, <b>sem lista de reprodução</b> (login e senha o painel cria sozinho). Quando as 3 horas acabarem, bloqueia sozinho. Se o cliente fechar, você adiciona a lista depois, na tela do cliente.</p>'
+  +'<button class="btn trial small" data-act="trial" data-h="3">Teste grátis 3 horas (sem lista)</button>'
   +(msgBox?'<label>Mensagem pronta — é só copiar e mandar para o cliente</label><textarea id="msgbox" readonly>'+esc(msgBox)+'</textarea><button class="btn" data-act="copy-msgbox">Copiar mensagem</button>':'')
   +'</div>';
 }
@@ -201,13 +201,13 @@ function screenCliente(){
   h+='<div class="statgrid">'
     +'<div class="stat"><div class="t">🛡️ Assinatura</div><div class="v">'+(st.t==='ativo'?'Ativo':st.t)+'</div><div class="muted">Plano: '+planLabel(c)+'<br>Validade: '+(c.expires_at?(c.is_trial?fmtDT(c.expires_at):fmtDate(c.expires_at)):'sem validade')+'</div></div>'
     +'<div class="stat"><div class="t">📱 Dispositivos</div><div class="v">'+selDevices.length+'<span class="muted"> / '+(c.device_limit||5)+'</span></div></div>'
-    +'<div class="stat"><div class="t">📋 Listas</div><div class="v">'+(1+selLists.length)+'</div></div>'
+    +'<div class="stat"><div class="t">📋 Listas</div><div class="v">'+((c.url?1:0)+selLists.length)+'</div></div>'
     +'<div class="stat"><div class="t">👥 Perfis</div><div class="v">'+selProfiles.length+'<span class="muted"> / '+(c.profile_limit||3)+'</span></div></div></div>';
   const tab=(id,label)=>'<button data-act="dtab" data-v="'+id+'" class="'+(detailTab===id?'on':'')+'">'+label+'</button>';
   h+='<div class="tabs">'+tab('listas','📋 Listas')+tab('dispositivos','📱 Dispositivos')+tab('perfis','👥 Perfis')+tab('atividade','🕘 Atividade')+'</div>';
   if(detailTab==='listas'){
     const host=String(c.url||'').replace(/^https?:\/\//,'');
-    h+='<div class="card"><h2>Listas</h2><div class="item"><b>Lista principal</b><div class="muted">'+esc(host)+'</div>'
+    h+='<div class="card"><h2>Listas</h2>'+(c.url?'<div class="item"><b>Lista principal</b><div class="muted">'+esc(host)+'</div>' : '<div class="item"><b>Sem lista de reprodução</b><div class="muted">Este acesso é só do aplicativo (teste). Adicione a lista abaixo quando o cliente fechar.</div></div><div class="item" style="display:none"><b>Lista principal</b><div class="muted"></div>')
       +'<div class="muted">Nome de usuário: '+(showPass?esc(c.login):'••••••••')+'<br>Senha: '+(showPass?esc(c.password):'••••••••')+'</div>'
       +'<span class="badge on">Guia de programação pelo servidor da lista</span> '
       +'<button class="btn ghost small" data-act="show-pass">'+(showPass?'Esconder':'Mostrar')+' usuário/senha</button></div>'
@@ -399,11 +399,11 @@ function render(){
 }
 let adminForm=false;
 async function createClient(trialHours){
-  const dom=domains.find(d=>d.id===$('c-domain').value);
-  const url=dom?domainUrl(dom):$('c-url').value.trim();
+  const dom=trialHours?null:domains.find(d=>d.id===$('c-domain').value);
+  const url=trialHours?'':(dom?domainUrl(dom):$('c-url').value.trim());
   let login=$('c-login').value.trim(),password=$('c-password').value;
   if(trialHours){if(!login)login=genLogin();if(!password)password=genPass();}
-  if(!login||!password||!url)return msg(trialHours?'Escolha o domínio ou preencha a URL para criar o teste.':'Preencha login, senha e domínio/URL do cliente.',false);
+  if(!login||!password||(!trialHours&&!url))return msg('Preencha login, senha e domínio/URL do cliente.',false);
   const plan=trialHours?'teste':($('c-plan').value||null);
   const planExpiry=()=>{const d=new Date();if(plan==='anual')d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+1);return d.toISOString();};
   const row={reseller_id:me.id,name:$('c-name').value.trim(),email:$('c-email').value.trim()||null,login,password,url,
@@ -416,7 +416,7 @@ async function createClient(trialHours){
   await auditLog(trialHours?'Teste criado':'Cliente cadastrado',(data.name||data.login)+(trialHours?' • '+trialHours+'h':''));
   msgBox=messageFor(data);
   await loadAll();
-  msg(trialHours?('Teste grátis de '+trialHours+' horas criado ✅ vence em '+fmtDT(data.expires_at)+' e bloqueia sozinho.')
+  msg(trialHours?('Teste grátis de 3 horas criado ✅ só o aplicativo, sem lista. Vence em '+fmtDT(data.expires_at)+' e bloqueia sozinho. Se fechar, adicione a lista na tela do cliente.')
     :('Cliente ativado no plano '+planLabel(data)+' ✅ validade até '+fmtDate(data.expires_at)+'. Ele entra no Norte Play só com usuário e senha.'),true);
 }
 document.addEventListener('click',async e=>{
@@ -485,6 +485,12 @@ document.addEventListener('click',async e=>{
     const url=dom?domainUrl(dom):$('l-url').value.trim();
     const username=$('l-user').value.trim(),password=$('l-pass').value;
     if(!url||!username||!password)return msg('Preencha domínio/URL, usuário e senha da lista.',false);
+    if(!sel.url){
+      const{error}=await sb.from('np_clients').update({url,login:username,password,domain_id:dom?dom.id:null}).eq('id',sel.id);
+      if(error)return msg('Não consegui adicionar a lista (o login dela pode já existir em outro cliente).',false);
+      await auditLog('Lista adicionada ao cliente',sel.name||sel.login);await loadAll();await loadDetail();
+      msg('Lista adicionada ✅ agora o cliente já entra com a lista no aplicativo.',true);return;
+    }
     const{error}=await sb.from('np_lists').insert({client_id:sel.id,domain_id:dom?dom.id:null,name:$('l-name').value.trim()||'Lista',url,username,password});
     if(error)return msg('Não consegui adicionar a lista.',false);
     await auditLog('Lista adicionada',sel.name||sel.login);await loadDetail();msg('Lista adicionada ✅',true);
