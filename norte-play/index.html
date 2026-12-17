@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Norte Play</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" href="favicon.ico">
+<meta name="theme-color" content="#02040A">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#02040A;color:#fff;padding:20px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:30px;margin:10px 0 4px} h1 span{color:#00CFFF}
+  .logo{width:min(440px,100%);height:auto;display:block;margin:6px 0 2px}
+  .sub{color:#9FC7E8;margin-bottom:20px}
+  .card{background:#0A1428;border:2px solid #144A7A;border-radius:16px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:20px;margin-bottom:14px;color:#00CFFF}
+  label{display:block;color:#9FC7E8;font-size:13px;margin:10px 0 4px}
+  input{width:100%;background:#02040A;color:#fff;border:2px solid #144A7A;border-radius:10px;padding:12px;font-size:16px}
+  button{background:#00CFFF;color:#02040A;border:0;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:14px}
+  button.ghost{background:#10203F;color:#fff;border:2px solid #144A7A}
+  button.danger{background:#FF6B6B;color:#fff}
+  button.small{padding:8px 12px;font-size:14px;margin:4px 4px 0 0}
+  .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+  .item{border-top:1px solid #144A7A;padding:12px 0}
+  .muted{color:#9FC7E8;font-size:14px}
+  .msg{padding:12px;border-radius:10px;margin:12px 0;display:none}
+  .msg.ok{background:#06351F}.msg.err{background:#4A1010}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+  .badge.on{background:#06351F;color:#4ADE80}.badge.off{background:#4A1010;color:#FF6B6B}
+  footer{color:#9FC7E8;text-align:center;margin-top:24px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="logo.png" alt="Norte Play — by Norte Coders">
+  <h1>Painel <span>Norte Play</span></h1>
+  <p class="sub">Painel separado do Norte Play: dono cadastra revenda mensal, revenda cadastra cliente final.</p>
+  <div id="msg" class="msg"></div>
+
+  <div class="card" id="login-card">
+    <h2>Entrar</h2>
+    <label>E-mail</label><input id="email" type="email" autocomplete="username">
+    <label>Senha</label><input id="password" type="password" autocomplete="current-password">
+    <button id="btn-login">Entrar</button>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2 id="who">Minha conta</h2>
+      <p class="muted" id="who-sub"></p>
+      <button class="ghost small" id="btn-logout">Sair</button>
+    </div>
+
+    <div class="card" id="owner-card" style="display:none">
+      <h2>Dono — preço mensal da revenda</h2>
+      <p class="muted" id="price-now"></p>
+      <label>Preço por mês (R$) — deixe vazio para apagar</label>
+      <input id="price" type="number" step="0.01" min="0" placeholder="Ex.: 30,00">
+      <button id="btn-price">Salvar preço</button>
+      <h2 style="margin-top:26px">Cadastrar revenda</h2>
+      <div class="row">
+        <div><label>Nome</label><input id="r-name"></div>
+        <div><label>E-mail (login da revenda)</label><input id="r-email" type="email"></div>
+      </div>
+      <div class="row">
+        <div><label>Senha da revenda</label><input id="r-password" type="text"></div>
+        <div><label>WhatsApp</label><input id="r-whats"></div>
+        <div><label>Marca dela no aplicativo</label><input id="r-brand" placeholder="Norte Play"></div>
+      </div>
+      <button id="btn-create-reseller">Cadastrar revenda (1 mês)</button>
+      <h2 style="margin-top:26px">Revendas</h2>
+      <div id="resellers"></div>
+    </div>
+
+    <div class="card" id="brand-card" style="display:none">
+      <h2>Minha marca no aplicativo</h2>
+      <label>Nome da marca</label><input id="b-name">
+      <p class="muted" style="margin-top:8px">A logo e o ícone do Norte Play são fixos (marca Norte Coders) e não podem ser alterados.</p>
+      <button id="btn-brand">Salvar marca</button>
+    </div>
+
+    <div class="card" id="clients-card" style="display:none">
+      <h2>Meus clientes finais</h2>
+      <div class="row">
+        <div><label>Nome do cliente</label><input id="c-name"></div>
+        <div><label>Login</label><input id="c-login"></div>
+        <div><label>Senha</label><input id="c-password"></div>
+      </div>
+      <label>URL do servidor (DNS)</label><input id="c-url" placeholder="http://servidor:porta">
+      <button id="btn-create-client">Cadastrar cliente</button>
+      <div id="clients" style="margin-top:16px"></div>
+    </div>
+  </div>
+  <footer>Painel Norte Play — © 2026 Norte Coders</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://pqmozmtdzljyqgupyevn.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxbW96bXRkemxqeXFndXB5ZXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzgwMTUsImV4cCI6MjExMjQ1NDAxNX0.IwYG8i7w2eRERr46HL2ReGPhqKA_zhCu6iwIH-0ZqsQ';
+const OWNER='mozervasconcelos6968@gmail.com';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let me=null,isOwner=false,myRow=null;
+function msg(t,ok){const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.style.display='block';window.scrollTo(0,0);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDate(d){if(!d)return 'sem validade';const p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+async function npAdmin(body){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SUPABASE_URL+'/functions/v1/np-admin',{method:'POST',
+    headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+(session?session.access_token:'')},
+    body:JSON.stringify(body)});
+  return r.json();
+}
+async function load(){
+  const {data:{user}}=await sb.auth.getUser();
+  me=user;
+  if(!user){$('login-card').style.display='block';$('app').style.display='none';return;}
+  isOwner=String(user.email||'').toLowerCase()===OWNER;
+  const {data:row}=await sb.from('np_resellers').select('*').eq('user_id',user.id).maybeSingle();
+  myRow=row;
+  if(!isOwner&&!row){msg('Esta conta não tem acesso ao painel do Norte Play. Fale com o dono.',false);await sb.auth.signOut();return;}
+  $('login-card').style.display='none';$('app').style.display='block';
+  $('who').textContent=isOwner?'Dono — Norte Play':(row.name||row.email);
+  $('who-sub').textContent=isOwner?user.email:('Validade: '+fmtDate(row.expires_at)+(row.blocked?' • BLOQUEADA':''));
+  $('owner-card').style.display=isOwner?'block':'none';
+  $('brand-card').style.display=isOwner?'none':'block';
+  $('clients-card').style.display=isOwner?'none':'block';
+  if(isOwner){await loadPrice();await loadResellers();}
+  else{$('b-name').value=row.brand_name||'';await loadClients();}
+}
+async function loadPrice(){
+  const {data}=await sb.from('np_settings').select('*').eq('id',1).maybeSingle();
+  const v=data&&data.monthly_price;
+  $('price-now').textContent=v?('Preço atual: R$ '+Number(v).toFixed(2).replace('.',',')+'/mês por revenda.'):'Preço mensal ainda não definido.';
+  $('price').value=v||'';
+}
+async function loadResellers(){
+  const {data,error}=await sb.from('np_resellers').select('*').order('created_at');
+  if(error){msg('Não consegui carregar as revendas.',false);return;}
+  $('resellers').innerHTML=(data||[]).map(r=>{
+    const venc=r.expires_at&&r.expires_at<new Date().toISOString().slice(0,10);
+    const on=!r.blocked&&!venc;
+    return '<div class="item"><b>'+esc(r.name||r.email)+'</b> <span class="badge '+(on?'on':'off')+'">'+(r.blocked?'bloqueada':venc?'vencida':'ativa')+'</span>'+
+    '<div class="muted">'+esc(r.email)+' • marca: '+esc(r.brand_name)+' • validade: '+fmtDate(r.expires_at)+'</div>'+
+    '<button class="small" data-act="renew" data-id="'+r.user_id+'">Renovar 1 mês</button>'+
+    '<button class="small ghost" data-act="block" data-id="'+r.user_id+'" data-v="'+(r.blocked?'0':'1')+'">'+(r.blocked?'Desbloquear':'Bloquear')+'</button>'+
+    '<button class="small danger" data-act="del" data-id="'+r.user_id+'">Excluir</button></div>';
+  }).join('')||'<p class="muted">Nenhuma revenda ainda.</p>';
+}
+async function loadClients(){
+  const {data,error}=await sb.from('np_clients').select('*').eq('reseller_id',me.id).order('created_at');
+  if(error){msg('Não consegui carregar os clientes.',false);return;}
+  $('clients').innerHTML=(data||[]).map(c=>'<div class="item"><b>'+esc(c.name||c.login)+'</b> '+
+    '<span class="badge '+(c.blocked?'off':'on')+'">'+(c.blocked?'bloqueado':'ativo')+'</span>'+
+    '<div class="muted">Login: '+esc(c.login)+' • Senha: '+esc(c.password)+'<br>URL: '+esc(c.url)+'</div>'+
+    '<button class="small ghost" data-cact="block" data-id="'+c.id+'" data-v="'+(c.blocked?'0':'1')+'">'+(c.blocked?'Desbloquear':'Bloquear')+'</button>'+
+    '<button class="small danger" data-cact="del" data-id="'+c.id+'">Excluir</button></div>'
+  ).join('')||'<p class="muted">Nenhum cliente ainda.</p>';
+}
+$('btn-login').onclick=async()=>{
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg('E-mail ou senha incorretos.',false);return;}
+  msg('Entrou ✅',true);load();
+};
+$('btn-logout').onclick=async()=>{await sb.auth.signOut();load();};
+$('btn-price').onclick=async()=>{
+  const r=await npAdmin({action:'set_price',monthly_price:$('price').value});
+  msg(r.message||'Feito.',!!r.ok);if(r.ok)loadPrice();
+};
+$('btn-create-reseller').onclick=async()=>{
+  const r=await npAdmin({action:'create_reseller',name:$('r-name').value,email:$('r-email').value,
+    password:$('r-password').value,whatsapp:$('r-whats').value,brand_name:$('r-brand').value||'Norte Play'});
+  msg(r.message||'Feito.',!!r.ok);if(r.ok)loadResellers();
+};
+$('resellers').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const act=b.dataset.act,id=b.dataset.id;
+  if(act==='del'&&!confirm('Excluir esta revenda e os clientes dela?'))return;
+  const body=act==='renew'?{action:'renew_1m',user_id:id}
+    :act==='block'?{action:'set_blocked',user_id:id,blocked:b.dataset.v==='1'}
+    :{action:'delete_reseller',user_id:id};
+  const r=await npAdmin(body);msg(r.message||'Feito.',!!r.ok);loadResellers();
+};
+$('btn-brand').onclick=async()=>{
+  const {error}=await sb.from('np_resellers').update({brand_name:$('b-name').value.trim()||'Norte Play'}).eq('user_id',me.id);
+  msg(error?'Não consegui salvar a marca.':'Marca salva ✅ o aplicativo abre com a sua marca pelo login do cliente.',!error);
+};
+$('btn-create-client').onclick=async()=>{
+  const login=$('c-login').value.trim(),password=$('c-password').value,url=$('c-url').value.trim();
+  if(!login||!password||!url){msg('Preencha login, senha e URL do cliente.',false);return;}
+  const {error}=await sb.from('np_clients').insert({reseller_id:me.id,name:$('c-name').value.trim(),login,password,url});
+  if(error){msg(error.message&&error.message.includes('duplicate')?'Este login já existe. Use outro.':'Não consegui cadastrar o cliente.',false);return;}
+  msg('Cliente cadastrado ✅ ele entra no Norte Play só com login e senha.',true);loadClients();
+};
+$('clients').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cact==='del'){
+    if(!confirm('Excluir este cliente?'))return;
+    await sb.from('np_clients').delete().eq('id',b.dataset.id);
+  }else{
+    await sb.from('np_clients').update({blocked:b.dataset.v==='1'}).eq('id',b.dataset.id);
+  }
+  loadClients();
+};
+load();
+</script>
+</body>
+</html>
