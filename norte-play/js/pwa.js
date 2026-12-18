@@ -2,8 +2,25 @@
 (function () {
   'use strict';
   if ('serviceWorker' in navigator) {
+    // Atualização forçada: o sw.js era registrado como ?v=3 e o
+    // servidor cacheava o arquivo por 4h, então o PWA instalado
+    // ficava preso na versão velha. Agora registra a versão nova
+    // sem cache HTTP, pede update ao abrir/voltar para o app e
+    // recarrega uma vez quando o service worker novo assume.
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=3').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' })
+        .then(function (reg) {
+          reg.update().catch(function () {});
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) reg.update().catch(function () {});
+          });
+        }).catch(function () {});
     });
   }
 
