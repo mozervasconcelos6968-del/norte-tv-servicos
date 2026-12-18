@@ -1,0 +1,164 @@
+/* Norte Play web (celular/iPhone): adapta a interface das TVs para
+   toque, vertical e horizontal. A marca e as cores são as mesmas. */
+
+html, body { overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+[data-f] { -webkit-user-select: none; user-select: none; }
+input { -webkit-user-select: text; user-select: text; }
+
+#install-hint {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 90; display: flex; align-items: center; gap: 12px;
+  background: #0A1428; color: #fff; border: 2px solid #00CFFF; border-radius: 16px;
+  padding: 14px 16px; font-size: 15px; line-height: 1.4;
+  box-shadow: 0 12px 40px rgba(0,0,0,.6);
+}
+#install-hint[hidden] { display: none; }
+#install-hint span { flex: 1; }
+#install-btn {
+  background: #00CFFF; color: #02040A; border: none; border-radius: 10px;
+  font-size: 16px; font-weight: bold; padding: 10px 18px; cursor: pointer;
+}
+#install-close {
+  background: transparent; color: #9FC7E8; border: none; font-size: 18px;
+  padding: 6px; cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  body { font-size: 16px; }
+  .screen { padding: 16px; }
+  [data-f] { border-width: 2px; }
+  [data-f].focused { transform: none; box-shadow: 0 0 0 2px rgba(0,207,255,.45); }
+
+  .btn { font-size: 17px; padding: 13px 24px; min-height: 52px; border-radius: 12px; }
+  .error, .empty { font-size: 16px; }
+  .notice { font-size: 15px; padding: 12px 14px; }
+
+  /* Login */
+  .login-card { width: min(92vw, 440px); padding: 26px 22px; border-radius: 18px; }
+  .login-logo { width: 96px; height: 96px; }
+  .login-brand { font-size: 34px; }
+  .login-sub { font-size: 15px; margin-bottom: 20px; }
+  .field label { font-size: 15px; }
+  .field input { font-size: 17px; padding: 13px 14px; }
+  .login-hint { font-size: 14px; margin-top: 14px; }
+  .boot-text { font-size: 22px; }
+
+  /* Casca: menu vira barra embaixo */
+  .shell-screen { flex-direction: column; }
+  .shell-main { order: 1; padding: 14px 14px 8px; min-height: 0; }
+  .side-menu {
+    order: 2; width: 100%; height: auto; flex-direction: row; align-items: center;
+    border-right: none; border-top: 2px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .menu-brand, .menu-foot { display: none; }
+  .menu-nav { flex-direction: row; flex: 1; gap: 2px; }
+  .menu-item {
+    flex: 1; flex-direction: column; gap: 2px; padding: 8px 2px;
+    font-size: 12px; border-radius: 12px; text-align: center;
+  }
+  .menu-item .menu-ic { font-size: 22px; width: auto; }
+  .shell-head { gap: 12px; margin-bottom: 10px; }
+  .shell-head h1 { font-size: 24px; }
+  .shell-validity { font-size: 13px; white-space: normal; text-align: right; }
+  .shell-content { padding: 4px 2px 16px; -webkit-overflow-scrolling: touch; }
+  .search-box input { width: 100%; font-size: 16px; padding: 11px 14px; }
+  .header-bar { gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .header-bar h1 { font-size: 24px; }
+
+  /* Chips e fileiras */
+  .chips-row { gap: 8px; padding: 4px 2px 12px; -webkit-overflow-scrolling: touch; }
+  .chip { padding: 9px 16px; font-size: 15px; border-width: 2px; }
+  .chip .count { font-size: 13px; }
+  .hero { height: 230px; border-radius: 18px; margin-bottom: 20px; }
+  .hero-info { left: 18px; right: 18px; bottom: 18px; }
+  .hero-badge { font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; }
+  .hero-title { font-size: 26px; }
+  .hero-meta { font-size: 15px; margin-top: 6px; }
+  .hero-cta { font-size: 16px; padding: 11px 20px; margin-top: 12px; }
+  .home-row { margin-bottom: 20px; }
+  .row-title { font-size: 20px; margin-bottom: 10px; }
+  .row-scroll { gap: 12px; -webkit-overflow-scrolling: touch; }
+
+  .poster-card { width: 128px; padding: 8px; border-radius: 14px; }
+  .poster-card img, .poster-card .poster-fallback { height: 172px; }
+  .poster-card .poster-fallback { font-size: 40px; }
+  .poster-name { font-size: 14px; min-height: 38px; margin-top: 8px; }
+  .poster-meta { font-size: 12px; }
+  .channel-card { width: 168px; padding: 8px; }
+  .channel-logo { height: 92px; }
+  .channel-name { font-size: 15px; }
+  .category-card { width: 200px; min-height: 96px; padding: 16px; }
+  .category-name { font-size: 18px; }
+  .category-sub { font-size: 14px; }
+  .grid { gap: 12px; }
+  .grid .poster-card { width: calc(33.333% - 8px); }
+  .grid .poster-card img, .grid .poster-card .poster-fallback { height: auto; aspect-ratio: 2 / 3; }
+  .continue-card { flex: 0 0 240px; max-width: 240px; }
+  .continue-card img { height: 100px; }
+  .continue-name { font-size: 15px; }
+  .continue-sub { font-size: 13px; }
+  .fav-grid { gap: 12px; }
+  .fav-remove { width: 38px; height: 38px; font-size: 17px; }
+
+  /* Listas */
+  .row-item { padding: 10px 12px; gap: 12px; border-radius: 12px; }
+  .thumb { width: 54px; height: 54px; }
+  .row-name { font-size: 17px; }
+  .row-sub { font-size: 13px; }
+  .star-btn { font-size: 24px; }
+  .list-layout, .ep-layout { flex-direction: column; gap: 14px; }
+  .cat-col, .detail-col, .ep-left { width: 100%; }
+  .detail-col { padding: 16px; }
+  .detail-screen { padding: 14px; overflow-y: auto; }
+  .detail-info h2 { font-size: 26px; }
+  .detail-info .meta { font-size: 15px; }
+  .detail-info .plot { font-size: 16px; }
+  .detail-backdrop { max-height: 200px; }
+  .ep-left img { max-height: 300px; }
+  .ep-left h2 { font-size: 22px; }
+  .ep-row { padding: 11px 12px; gap: 12px; font-size: 15px; }
+  .ep-play { width: 40px; height: 40px; font-size: 18px; }
+  .season-title { font-size: 18px; }
+  .epg h3 { font-size: 17px; }
+  .epg-row { font-size: 15px; }
+
+  /* Perfis */
+  .profiles-logo { width: 80px; height: 80px; }
+  .profiles-title { font-size: 34px; margin-top: 16px; }
+  .profiles-sub { font-size: 16px; }
+  .profiles-row { gap: 16px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+  .profile-card { width: 140px; padding: 20px 10px 16px; }
+  .profile-avatar { width: 84px; height: 84px; font-size: 40px; }
+  .profile-name { font-size: 19px; margin-top: 12px; }
+  .profile-add { flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+  .profile-add input { width: min(80vw, 320px); font-size: 16px; padding: 12px 14px; }
+
+  /* Configuração e modal */
+  .settings-box { padding: 8px 16px; margin-bottom: 16px; }
+  .settings-info { font-size: 16px; padding: 13px 0; }
+  .settings-row { padding: 14px 6px; gap: 14px; }
+  .settings-ic { font-size: 24px; width: 34px; }
+  .settings-label { font-size: 18px; }
+  .settings-sub { font-size: 14px; }
+  .modal-card { width: min(92vw, 440px); padding: 24px 20px; }
+  .modal-card h2 { font-size: 22px; }
+  .modal-card p { font-size: 16px; }
+
+  /* Player */
+  .player-bar { gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .player-title { font-size: 16px; flex-basis: 100%; order: -1; }
+  .player-loading { font-size: 17px; max-width: 92vw; padding: 16px 20px; }
+  .paused-badge { padding: 18px 26px; }
+  .paused-badge .big { font-size: 24px; }
+  .paused-badge .sub { font-size: 15px; }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) {
+  .hero { height: 200px; }
+  .login-card { padding: 18px 22px; }
+  .login-logo { width: 64px; height: 64px; }
+  .login-brand { font-size: 26px; }
+  .grid .poster-card { width: calc(20% - 10px); }
+}
