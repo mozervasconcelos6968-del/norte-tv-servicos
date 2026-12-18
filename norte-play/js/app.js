@@ -1251,7 +1251,7 @@
       err + busy +
       '<button class="btn" data-f data-fkey="login-submit" data-act="login-submit" style="width:100%">ENTRAR</button>' +
       '<p class="login-hint">Use o usuário e a senha fornecidos pelo seu provedor.<br>Não tem lista de reprodução? Contate seu revendedor.</p>' +
-      '<p class="login-hint">Norte Play — © 2026 Norte Coders</p>' +
+      '<p class="login-hint">Norte Play — © 2026 Norte Coders<br>Versão ' + APP_VERSION + ' (v6)</p>' +
       '</div></div></div>';
   }
 
@@ -1979,8 +1979,12 @@
     // como reserva (se o servidor não responder https ou o
     // navegador bloquear por CORS no HLS).
     urlVariants: function (url) {
+      // Ponte PRIMEIRO: a DNS da lista é http e o servidor não
+      // responde em https (provado: https://zoomtec.online dá
+      // timeout), então direto https só fazia esperar e falhar.
+      // A ponte entrega manifest+segmentos assinados em https.
       var direct = Player.directHttps(url);
-      return direct !== url ? [direct, url] : [url];
+      return direct !== url ? [url, direct] : [url];
     },
     buildAttempts: function (p) {
       var list = [];
@@ -2007,15 +2011,8 @@
           else if (hlsOk) list.push({ kind: 'hlsjs', url: u, label: 'HLS' });
           else list.push({ kind: 'native', url: u, label: 'HLS' });
         });
-        if (!Player.isIOS() && hlsOk) {
-          hlsVars.forEach(function (u) { list.push({ kind: 'native', url: u, label: 'HLS' }); });
-        }
-        // iPhone não toca MPEG-TS puro: nem tenta, só HLS nativo.
-        if (!Player.isIOS()) {
-          Player.urlVariants(tsUrl).forEach(function (u) {
-            list.push({ kind: 'native', url: u, label: 'TS' });
-          });
-        }
+        // Sem TS nativo: navegador não toca MPEG-TS puro e cada
+        // tentativa morta só atrasava a mensagem de erro.
       } else {
         // Filme/episodio: AVPlay toca mp4/mkv/avi direto (HTML5 da TV
         // engasga em mkv/avi = tela azul). Cadeia: AVPlay extensao
