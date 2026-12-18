@@ -12,7 +12,7 @@
   global.NTV_CONFIG = {
     SUPABASE_URL: 'https://pqmozmtdzljyqgupyevn.supabase.co',
     SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxbW96bXRkemxqeXFndXB5ZXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzgwMTUsImV4cCI6MjExMjQ1NDAxNX0.IwYG8i7w2eRERr46HL2ReGPhqKA_zhCu6iwIH-0ZqsQ',
-    APP_VERSION: '1.0.0',
+    APP_VERSION: '1.0.6',
     APP_NAME: 'Norte Play'
   };
 })(window);
