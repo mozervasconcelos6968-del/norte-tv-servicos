@@ -1245,9 +1245,9 @@
       '<div class="login-brand">NORTE <span class="fut">PLAY</span></div>' +
       '<div class="login-sub">Canais • Filmes • Séries</div>' +
       '<div class="field"><label>Usuário</label>' +
-      '<input id="login-user" data-f data-fkey="login-user" type="text" autocomplete="off" placeholder="Seu usuário" data-login-field="user"></div>' +
+      '<input id="login-user" data-f data-fkey="login-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Seu usuário" data-login-field="user"></div>' +
       '<div class="field"><label>Senha</label>' +
-      '<input id="login-pass" data-f data-fkey="login-pass" type="password" autocomplete="off" placeholder="Sua senha" data-login-field="pass"></div>' +
+      '<input id="login-pass" data-f data-fkey="login-pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Sua senha" data-login-field="pass"></div>' +
       err + busy +
       '<button class="btn" data-f data-fkey="login-submit" data-act="login-submit" style="width:100%">ENTRAR</button>' +
       '<p class="login-hint">Use o usuário e a senha fornecidos pelo seu provedor.<br>Não tem lista de reprodução? Contate seu revendedor.</p>' +
@@ -1800,8 +1800,9 @@
     return '<div class="player-screen">' +
       '<div class="player-video-wrap" id="player-wrap">' +
       '<object id="av-player" type="application/avplayer"></object>' +
-      '<video id="tv-video" playsinline></video>' +
-      '<div id="video-area" data-f data-fkey="video-area"></div>' +
+      '<video id="tv-video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto"></video>' +
+      '<div id="video-area" data-f data-fkey="video-area" data-act="player-toggle"></div>' +
+      '<button id="tap-play" class="tap-play" data-act="player-tap-play" style="display:none">▶<span>Toque para assistir</span></button>' +
       '<div id="player-status" class="player-loading">Carregando...</div>' +
       '<div id="paused-badge" class="paused-badge" style="display:none"><div class="big">❚❚&nbsp; Pausado</div>' +
       '<div class="sub">Enter para continuar • Voltar para sair</div></div>' +
@@ -1902,8 +1903,19 @@
     safePlay: function (v, gen) {
       try {
         var pr = v.play();
-        if (pr && pr.catch) pr.catch(function () {
-          if (gen === Player.generation && !Player.playing) Player.nextAttempt('play-rejected');
+        if (pr && pr.catch) pr.catch(function (err) {
+          if (gen !== Player.generation || Player.playing) return;
+          // iPhone/Safari: vídeo com som só toca depois de um toque
+          // da pessoa. Em vez de desistir/trocar de formato, mostra
+          // o botão grande "Toque para assistir".
+          if (err && err.name === 'NotAllowedError') {
+            Player.clearTimer();
+            Player.status('');
+            var b = document.getElementById('tap-play');
+            if (b) b.style.display = 'flex';
+            return;
+          }
+          Player.nextAttempt('play-rejected');
         });
       } catch (e) {
         if (gen === Player.generation && !Player.playing) Player.nextAttempt('play-error');
@@ -1921,8 +1933,33 @@
       return !!(window.webapis && window.webapis.avplay &&
         typeof window.webapis.avplay.open === 'function');
     },
+    isIOS: function () {
+      var ua = navigator.userAgent || '';
+      return /iphone|ipad|ipod/i.test(ua) ||
+        (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    },
+    // Troca a extensão do vídeo mesmo quando a URL passa pela ponte
+    // (proxy): lá o endereço real vai codificado no parâmetro stream=.
+    swapExt: function (url, ext) {
+      var s = String(url || '');
+      var m = s.match(/([?&]stream=)([^&]+)/);
+      if (m) {
+        try {
+          var inner = decodeURIComponent(m[2]).replace(/\.[a-z0-9]+(\?|$)/i, '.' + ext + '$1');
+          return s.replace(m[0], m[1] + encodeURIComponent(inner));
+        } catch (e) { return s; }
+      }
+      return s.replace(/\.[a-z0-9]+(\?|$)/i, '.' + ext + '$1');
+    },
+    urlExt: function (url) {
+      var s = String(url || '');
+      var m = s.match(/([?&]stream=)([^&]+)/);
+      if (m) { try { s = decodeURIComponent(m[2]); } catch (e) {} }
+      var e2 = s.match(/\.([a-z0-9]+)(\?|$)/i);
+      return e2 ? e2[1].toLowerCase() : 'mp4';
+    },
     swapLiveExt: function (url, ext) {
-      return String(url || '').replace(/\.(m3u8|ts)(\?|$)/i, '.' + ext + '$2');
+      return Player.swapExt(url, ext);
     },
     buildAttempts: function (p) {
       var list = [];
@@ -1944,23 +1981,33 @@
         if (window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
           list.push({ kind: 'hlsjs', url: hlsUrl, label: 'HLS' });
         }
-        list.push({ kind: 'native', url: tsUrl, label: 'TS' });
+        // iPhone não toca MPEG-TS puro: nem tenta, só HLS nativo.
+        if (!Player.isIOS()) list.push({ kind: 'native', url: tsUrl, label: 'TS' });
       } else {
         // Filme/episodio: AVPlay toca mp4/mkv/avi direto (HTML5 da TV
         // engasga em mkv/avi = tela azul). Cadeia: AVPlay extensao
         // original -> AVPlay extensao alternativa (mp4<->mkv, alguns
         // paineis servem o mesmo arquivo nas duas) -> HTML5 original
         // -> HTML5 alternativa. Erro/timeout cai para a proxima.
-        var m = String(p.url).match(/\.([a-z0-9]+)(\?|$)/i);
-        var ext = m ? m[1].toLowerCase() : 'mp4';
+        var ext = Player.urlExt(p.url);
         var altExt = ext === 'mp4' ? 'mkv' : 'mp4';
-        var altUrl = String(p.url).replace(/\.[a-z0-9]+(\?|$)/i, '.' + altExt + '$1');
+        var altUrl = Player.swapExt(p.url, altExt);
         if (av) {
           list.push({ kind: 'avplay', url: p.url, label: ext.toUpperCase() });
           if (altUrl !== p.url) list.push({ kind: 'avplay', url: altUrl, label: altExt.toUpperCase() });
         }
-        list.push({ kind: 'native', url: p.url, label: ext.toUpperCase() });
-        if (altUrl !== p.url) list.push({ kind: 'native', url: altUrl, label: altExt.toUpperCase() });
+        // iPhone só toca mp4/m4v/mov/m3u8: se o filme é mkv/avi,
+        // pede a versão mp4 primeiro em vez de esperar o erro.
+        var iosOk = /^(mp4|m4v|mov|m3u8)$/.test(ext);
+        if (Player.isIOS() && !iosOk && altUrl !== p.url) {
+          list.push({ kind: 'native', url: altUrl, label: altExt.toUpperCase() });
+          list.push({ kind: 'native', url: p.url, label: ext.toUpperCase() });
+        } else {
+          list.push({ kind: 'native', url: p.url, label: ext.toUpperCase() });
+          if (altUrl !== p.url && !Player.isIOS()) {
+            list.push({ kind: 'native', url: altUrl, label: altExt.toUpperCase() });
+          }
+        }
         if (/\.m3u8(\?|$)/i.test(p.url) && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
           list.push({ kind: 'hlsjs', url: p.url, label: 'HLS' });
         }
@@ -1998,6 +2045,8 @@
       Player.playing = true;
       Player.clearTimer();
       Player.status('');
+      var b = document.getElementById('tap-play');
+      if (b) b.style.display = 'none';
       Player.pausedBadge(false);
     },
     nextAttempt: function (reason) {
@@ -2467,6 +2516,18 @@
         return;
       }
       case 'player-back': goBack(); return;
+      case 'player-toggle': Player.togglePlay(); return;
+      case 'player-tap-play': {
+        var tb = document.getElementById('tap-play');
+        if (tb) tb.style.display = 'none';
+        var tv = document.getElementById('tv-video');
+        if (tv) {
+          Player.video = tv;
+          Player.armTimeout(Player.generation);
+          Player.safePlay(tv, Player.generation);
+        }
+        return;
+      }
       case 'player-retry':
       case 'player-toggle-ts': {
         if (!S.player) return;
