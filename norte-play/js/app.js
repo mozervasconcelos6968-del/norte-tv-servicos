@@ -1961,6 +1961,27 @@
     swapLiveExt: function (url, ext) {
       return Player.swapExt(url, ext);
     },
+    // URL direta em https a partir da URL da ponte: o vídeo sai do
+    // IP do celular igual aos outros aplicativos. Servidor de lista
+    // costuma travar vídeo que vem de IP de servidor (ponte) mesmo
+    // com login certo — foi o que aconteceu: login entrou direto,
+    // mas nenhum conteúdo reproduzia pela ponte.
+    directHttps: function (url) {
+      var s = String(url || '');
+      var m = s.match(/([?&]stream=)([^&]+)/);
+      if (m) {
+        try { return decodeURIComponent(m[2]).replace(/^http:\/\//i, 'https://'); }
+        catch (e) { return s; }
+      }
+      return s;
+    },
+    // Variantes de uma URL de vídeo: direta https primeiro, ponte
+    // como reserva (se o servidor não responder https ou o
+    // navegador bloquear por CORS no HLS).
+    urlVariants: function (url) {
+      var direct = Player.directHttps(url);
+      return direct !== url ? [direct, url] : [url];
+    },
     buildAttempts: function (p) {
       var list = [];
       var av = Player.hasAvplay();
@@ -1977,12 +1998,24 @@
           list.push({ kind: 'avplay', url: tsUrl, label: 'TS' });
           list.push({ kind: 'avplay', url: hlsUrl, label: 'HLS' });
         }
-        list.push({ kind: 'native', url: hlsUrl, label: 'HLS' });
-        if (window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
-          list.push({ kind: 'hlsjs', url: hlsUrl, label: 'HLS' });
+        // Web: HLS direto https (hls.js no Android/Chrome, nativo no
+        // iPhone) primeiro; ponte como reserva. TS só no fim.
+        var hlsVars = Player.urlVariants(hlsUrl);
+        var hlsOk = window.Hls && window.Hls.isSupported && window.Hls.isSupported();
+        hlsVars.forEach(function (u) {
+          if (Player.isIOS()) list.push({ kind: 'native', url: u, label: 'HLS' });
+          else if (hlsOk) list.push({ kind: 'hlsjs', url: u, label: 'HLS' });
+          else list.push({ kind: 'native', url: u, label: 'HLS' });
+        });
+        if (!Player.isIOS() && hlsOk) {
+          hlsVars.forEach(function (u) { list.push({ kind: 'native', url: u, label: 'HLS' }); });
         }
         // iPhone não toca MPEG-TS puro: nem tenta, só HLS nativo.
-        if (!Player.isIOS()) list.push({ kind: 'native', url: tsUrl, label: 'TS' });
+        if (!Player.isIOS()) {
+          Player.urlVariants(tsUrl).forEach(function (u) {
+            list.push({ kind: 'native', url: u, label: 'TS' });
+          });
+        }
       } else {
         // Filme/episodio: AVPlay toca mp4/mkv/avi direto (HTML5 da TV
         // engasga em mkv/avi = tela azul). Cadeia: AVPlay extensao
@@ -1999,17 +2032,25 @@
         // iPhone só toca mp4/m4v/mov/m3u8: se o filme é mkv/avi,
         // pede a versão mp4 primeiro em vez de esperar o erro.
         var iosOk = /^(mp4|m4v|mov|m3u8)$/.test(ext);
-        if (Player.isIOS() && !iosOk && altUrl !== p.url) {
-          list.push({ kind: 'native', url: altUrl, label: altExt.toUpperCase() });
-          list.push({ kind: 'native', url: p.url, label: ext.toUpperCase() });
-        } else {
-          list.push({ kind: 'native', url: p.url, label: ext.toUpperCase() });
-          if (altUrl !== p.url && !Player.isIOS()) {
-            list.push({ kind: 'native', url: altUrl, label: altExt.toUpperCase() });
-          }
+        var pushNative = function (u, label) {
+          Player.urlVariants(u).forEach(function (v) {
+            list.push({ kind: 'native', url: v, label: label });
+          });
+        };
+        if (ext === 'm3u8' && !Player.isIOS() && window.Hls &&
+            window.Hls.isSupported && window.Hls.isSupported()) {
+          Player.urlVariants(p.url).forEach(function (v) {
+            list.push({ kind: 'hlsjs', url: v, label: 'HLS' });
+          });
         }
-        if (/\.m3u8(\?|$)/i.test(p.url) && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
-          list.push({ kind: 'hlsjs', url: p.url, label: 'HLS' });
+        if (Player.isIOS() && !iosOk && altUrl !== p.url) {
+          pushNative(altUrl, altExt.toUpperCase());
+          pushNative(p.url, ext.toUpperCase());
+        } else {
+          pushNative(p.url, ext.toUpperCase());
+          if (altUrl !== p.url && !Player.isIOS()) {
+            pushNative(altUrl, altExt.toUpperCase());
+          }
         }
       }
       return list;
