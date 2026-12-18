@@ -21,6 +21,65 @@
     return d.replace(/\/+$/, '');
   }
 
+  function needsProxy(dns) {
+    return typeof location !== 'undefined' && location.protocol === 'https:' &&
+      /^http:\/\//i.test(normalizeDns(dns)) &&
+      global.NTV_CONFIG && global.NTV_CONFIG.SUPABASE_URL;
+  }
+
+  function proxyApi(dns, username, password, action, params, timeoutMs) {
+    var c = global.NTV_CONFIG;
+    var url = c.SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/norte-play-proxy';
+    var ctrl = null; var t = null;
+    var opts = {
+      method: 'POST',
+      headers: {
+        apikey: c.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + c.SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ login: username, password: password, action: action || '', params: params || {} })
+    };
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController(); opts.signal = ctrl.signal;
+      t = setTimeout(function () { ctrl.abort(); }, timeoutMs || 30000);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (t) clearTimeout(t);
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('Login ou senha inválidos (ou conta expirada)');
+      }
+      if (!res.ok) throw new Error('O servidor da lista não respondeu. Tente de novo.');
+      return res.text();
+    }).then(parseJsonText).catch(function (e) {
+      if (t) clearTimeout(t);
+      if (e && e.name === 'AbortError') throw new Error('Tempo esgotado — confira sua internet e tente de novo.');
+      if (e && e.message && /^(Login ou senha|O servidor|Resposta inválida)/.test(e.message)) throw e;
+      throw new Error('Não consegui conectar. Confira sua internet e tente de novo.');
+    });
+  }
+
+  function apiCall(dns, username, password, action, params, timeoutMs) {
+    if (needsProxy(dns)) return proxyApi(dns, username, password, action, params, timeoutMs);
+    var url = buildUrl(dns, username, password, action);
+    if (params) {
+      for (var k in params) {
+        if (params[k] !== undefined && params[k] !== null && String(params[k]) !== '') {
+          url += '&' + k + '=' + encodeURIComponent(params[k]);
+        }
+      }
+    }
+    return getJson(url, timeoutMs);
+  }
+
+  function proxyStreamUrl(dns, username, directUrl) {
+    if (!needsProxy(dns)) return directUrl;
+    var c = global.NTV_CONFIG;
+    return c.SUPABASE_URL.replace(/\/+$/, '') +
+      '/functions/v1/norte-play-proxy?login=' + encodeURIComponent(username) +
+      '&stream=' + encodeURIComponent(directUrl);
+  }
+
   function buildUrl(dns, username, password, action) {
     var u = normalizeDns(dns) + '/player_api.php?username=' +
       encodeURIComponent(username) + '&password=' + encodeURIComponent(password);
@@ -61,14 +120,19 @@
     }
     return fetch(url, opts).then(function (res) {
       if (t) clearTimeout(t);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('Login ou senha inválidos (ou conta expirada)');
+      }
+      if (!res.ok) throw new Error('O servidor da lista não respondeu. Tente de novo.');
       return res.text();
     }).then(function (txt) {
       return parseJsonText(txt);
     }).catch(function (e) {
       if (t) clearTimeout(t);
-      if (e && e.name === 'AbortError') throw new Error('Tempo esgotado — confira a conexão');
-      throw e;
+      if (e && e.name === 'AbortError') throw new Error('Tempo esgotado — confira sua internet e tente de novo.');
+      if (e && e.message && /^(Login ou senha|O servidor|Resposta inválida)/.test(e.message)) throw e;
+      // TypeError "Failed to fetch" e afins: nunca mostrar inglês cru.
+      throw new Error('Não consegui conectar. Confira sua internet e tente de novo.');
     });
   }
 
@@ -165,7 +229,7 @@
 
   // Autentica no painel. Retorna { user_info, server_info }.
   function login(dns, username, password) {
-    return getJson(buildUrl(dns, username, password, null), 30000).then(function (data) {
+    return apiCall(dns, username, password, null, null, 30000).then(function (data) {
       var ui = data && data.user_info;
       if (!ui || Number(ui.auth) !== 1) {
         throw new Error('Login ou senha inválidos (ou conta expirada)');
@@ -175,40 +239,38 @@
   }
 
   function getLiveCategories(dns, username, password) {
-    return getJson(buildUrl(dns, username, password, 'get_live_categories'), 30000)
+    return apiCall(dns, username, password, 'get_live_categories', null, 30000)
       .then(normalizeCategories);
   }
 
   function getLiveStreams(dns, username, password, categoryId) {
-    var url = buildUrl(dns, username, password, 'get_live_streams');
-    if (hasCategory(categoryId)) url += '&category_id=' + encodeURIComponent(categoryId);
-    return getJson(url, hasCategory(categoryId) ? 60000 : 45000).then(function (data) {
+    return apiCall(dns, username, password, 'get_live_streams',
+      hasCategory(categoryId) ? { category_id: categoryId } : null,
+      hasCategory(categoryId) ? 60000 : 45000).then(function (data) {
       return normalizeItems(data, categoryId);
     });
   }
 
   function getVodCategories(dns, username, password) {
-    return getJson(buildUrl(dns, username, password, 'get_vod_categories'), 30000)
+    return apiCall(dns, username, password, 'get_vod_categories', null, 30000)
       .then(normalizeCategories);
   }
 
   function getVodStreams(dns, username, password, categoryId) {
-    var url = buildUrl(dns, username, password, 'get_vod_streams');
-    if (hasCategory(categoryId)) url += '&category_id=' + encodeURIComponent(categoryId);
-    return getJson(url, 60000).then(function (data) {
+    return apiCall(dns, username, password, 'get_vod_streams',
+      hasCategory(categoryId) ? { category_id: categoryId } : null, 60000).then(function (data) {
       return normalizeItems(data, categoryId);
     });
   }
 
   function getSeriesCategories(dns, username, password) {
-    return getJson(buildUrl(dns, username, password, 'get_series_categories'), 30000)
+    return apiCall(dns, username, password, 'get_series_categories', null, 30000)
       .then(normalizeCategories);
   }
 
   function getSeries(dns, username, password, categoryId) {
-    var url = buildUrl(dns, username, password, 'get_series');
-    if (hasCategory(categoryId)) url += '&category_id=' + encodeURIComponent(categoryId);
-    return getJson(url, 60000).then(function (data) {
+    return apiCall(dns, username, password, 'get_series',
+      hasCategory(categoryId) ? { category_id: categoryId } : null, 60000).then(function (data) {
       return normalizeItems(data, categoryId);
     });
   }
@@ -216,27 +278,19 @@
   // Detalhe do filme (sinopse, elenco, duracao...). Melhor esforco:
   // se o painel nao devolver, a tela mostra o que a lista ja tinha.
   function getVodInfo(dns, username, password, vodId) {
-    return getJson(
-      buildUrl(dns, username, password, 'get_vod_info') +
-      '&vod_id=' + encodeURIComponent(vodId), 20000
-    ).then(function (data) { return data || {}; });
+    return apiCall(dns, username, password, 'get_vod_info', { vod_id: vodId }, 20000).then(function (data) { return data || {}; });
   }
 
   function getSeriesInfo(dns, username, password, seriesId) {
-    return getJson(
-      buildUrl(dns, username, password, 'get_series_info') +
-      '&series_id=' + encodeURIComponent(seriesId), 30000
-    ).then(function (data) {
+    return apiCall(dns, username, password, 'get_series_info', { series_id: seriesId }, 30000).then(function (data) {
       return data || {};
     });
   }
 
   // EPG curto do canal (guia de programação) — melhor esforço.
   function getShortEpg(dns, username, password, streamId, limit) {
-    var url = buildUrl(dns, username, password, 'get_short_epg') +
-      '&stream_id=' + encodeURIComponent(streamId) +
-      '&limit=' + (limit || 4);
-    return getJson(url, 15000).then(function (data) {
+    return apiCall(dns, username, password, 'get_short_epg',
+      { stream_id: streamId, limit: limit || 4 }, 15000).then(function (data) {
       return (data && data.epg_listings) || [];
     }).catch(function () {
       return [];
@@ -246,9 +300,10 @@
   // URLs de reprodução (o painel gera o stream a partir delas).
   function liveStreamUrl(dns, username, password, streamId, useTs) {
     var base = normalizeDns(dns);
-    return useTs
+    var direct = useTs
       ? base + '/live/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + streamId + '.ts'
       : base + '/live/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + streamId + '.m3u8';
+    return proxyStreamUrl(dns, username, direct);
   }
 
   function normExt(ext) {
@@ -257,12 +312,14 @@
   }
   function vodStreamUrl(dns, username, password, streamId, ext) {
     var base = normalizeDns(dns);
-    return base + '/movie/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + streamId + '.' + normExt(ext);
+    return proxyStreamUrl(dns, username,
+      base + '/movie/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + streamId + '.' + normExt(ext));
   }
 
   function seriesEpisodeUrl(dns, username, password, episodeId, ext) {
     var base = normalizeDns(dns);
-    return base + '/series/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + episodeId + '.' + normExt(ext);
+    return proxyStreamUrl(dns, username,
+      base + '/series/' + encodeURIComponent(username) + '/' + encodeURIComponent(password) + '/' + episodeId + '.' + normExt(ext));
   }
 
   global.NTVXtream = {
