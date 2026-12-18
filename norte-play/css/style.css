@@ -222,6 +222,14 @@ body.avplay-on .player-video-wrap video { visibility: hidden; }
   padding: 28px 44px; text-align: center;
 }
 .paused-badge .big { font-size: 36px; font-weight: bold; }
+.tap-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 8;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: 190px; height: 190px; border-radius: 50%; border: 3px solid #00CFFF;
+  background: rgba(2,4,10,.85); color: #00CFFF; font-size: 64px; cursor: pointer;
+  justify-content: center; padding-left: 12px;
+}
+.tap-play span { font-size: 19px; font-weight: bold; color: #fff; padding-left: 0; }
 .paused-badge .sub { font-size: 22px; color: var(--muted); margin-top: 8px; }
 .player-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; align-items: center; gap: 20px; padding: 14px 24px; background: rgba(4,18,43,.88); opacity: 1; transition: opacity .35s ease; }
 .player-bar.bar-hidden { opacity: 0; pointer-events: none; }
