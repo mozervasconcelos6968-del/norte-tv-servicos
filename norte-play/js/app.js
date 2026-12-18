@@ -2272,7 +2272,7 @@
         var u = document.getElementById('login-user');
         var p = document.getElementById('login-pass');
         S.username = u ? u.value.trim() : '';
-        S.password = p ? p.value : '';
+        S.password = p ? p.value.trim() : '';
         if (!S.username || !S.password) { S.error = 'Digite o login e a senha.'; render(); return; }
         doLogin(S.username, S.password, false).catch(function () {});
         return;

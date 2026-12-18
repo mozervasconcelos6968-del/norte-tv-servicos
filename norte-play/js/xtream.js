@@ -60,7 +60,29 @@
   }
 
   function apiCall(dns, username, password, action, params, timeoutMs) {
-    if (needsProxy(dns)) return proxyApi(dns, username, password, action, params, timeoutMs);
+    if (needsProxy(dns)) {
+      // Primeiro tenta direto no servidor em https, saindo do IP do
+      // celular igual aos outros aplicativos (alguns servidores
+      // travam login que vem de IP de servidor/ponte e devolvem
+      // "login inválido" mesmo com a senha certa). Se o navegador
+      // bloquear (CORS) ou o servidor não responder em https, cai
+      // para a ponte.
+      var httpsDns = normalizeDns(dns).replace(/^http:\/\//i, 'https://');
+      var url = buildUrl(httpsDns, username, password, action);
+      if (params) {
+        for (var k in params) {
+          if (params[k] !== undefined && params[k] !== null && String(params[k]) !== '') {
+            url += '&' + k + '=' + encodeURIComponent(params[k]);
+          }
+        }
+      }
+      return getJson(url, Math.min(timeoutMs || 20000, 15000)).then(function (data) {
+        if (data && typeof data === 'object') return data;
+        throw new Error('resposta vazia');
+      }).catch(function () {
+        return proxyApi(dns, username, password, action, params, timeoutMs);
+      });
+    }
     var url = buildUrl(dns, username, password, action);
     if (params) {
       for (var k in params) {
