@@ -12,3 +12,11 @@
   Cache-Control: no-cache
 /norte-play/css/*
   Cache-Control: no-cache
+/norte-vision-tv/
+  Cache-Control: no-cache
+/norte-vision-tv/index.html
+  Cache-Control: no-cache
+/norte-vision-tv/js/*
+  Cache-Control: no-cache
+/norte-vision-tv/css/*
+  Cache-Control: no-cache
