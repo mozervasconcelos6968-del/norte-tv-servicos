@@ -71,7 +71,7 @@
 <body>
 <div class="wrap">
   <header>
-    <img class="logo" src="../logo-norte-coders.jpg" alt="Logo Norte Coders" />
+    <img class="logo" id="logoPrincipal" src="../logo-norte-coders.jpg" alt="Logo Norte Vision" />
     <div class="marca">Norte Coders apresenta</div>
     <h1>Norte Vision</h1>
     <p class="sub">Reprodutor de mídia para a sua TV Samsung, LG ou Roku. Você cadastra a <strong>sua lista</strong> aqui pelo MAC da TV e assista direto no aplicativo. Sem lista, ele abre em demonstração.</p>
@@ -168,6 +168,21 @@
         </div>
         <div class="msg" id="msgRevPainel"></div>
 
+        <h2 style="margin-top:30px">Minha logo</h2>
+        <p style="color:#c7d7f5">Suba a sua logo: ela aparece no aplicativo e neste site <strong>só para os clientes que você ativou</strong>. Cliente direto continua vendo a logo principal do Norte Vision. PNG com fundo transparente fica melhor. Até 512 KB.</p>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px">
+          <img id="revLogoPreview" src="icone-192.png" alt="Sua logo atual" style="width:110px;height:110px;object-fit:contain;background:#020617;border:1px solid #1e3a5f;border-radius:14px;padding:8px" />
+          <div style="flex:1;min-width:220px">
+            <label for="revLogoFile" style="margin-top:0">Escolher imagem (PNG ou JPG)</label>
+            <input id="revLogoFile" type="file" accept="image/png,image/jpeg" />
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-azul" id="btnSalvarLogo">Salvar minha logo</button>
+              <button class="btn btn-ghost" id="btnRemoverLogo">Voltar à logo principal</button>
+            </div>
+          </div>
+        </div>
+        <div class="msg" id="msgLogo"></div>
+
         <h2 style="margin-top:30px">Ativar cliente pelo MAC (1 crédito = 1 ano)</h2>
         <label for="cmac">MAC do cliente</label>
         <input id="cmac" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" />
@@ -226,9 +241,18 @@ function textoStatus(j){
   if(j.message)t+='\n'+j.message;
   return t;
 }
+// Logo do revendedor: cliente ativado por revendedor com logo própria
+// vê a logo dele aqui; cliente direto vê a logo principal (padrão).
+const LOGO_PRINCIPAL='../logo-norte-coders.jpg';
+function aplicarLogoCliente(url){
+  const img=$('logoPrincipal');
+  img.onerror=()=>{img.onerror=null;img.src=LOGO_PRINCIPAL;};
+  img.src=url||LOGO_PRINCIPAL;
+}
 $('btnStatus').onclick=async()=>{
   const {j}=await api({action:'device_status',mac:$('mac').value});
   if(!j.ok)return mostra('msgStatus',j.error||'Não consegui consultar.',true);
+  aplicarLogoCliente(j.logo_url);
   mostra('msgStatus',textoStatus(j));
 };
 $('btnLista').onclick=async()=>{
@@ -295,6 +319,7 @@ async function abrirPainel(){
   if(!j.ok){localStorage.removeItem('vision_token');return false;}
   $('revAuth').classList.add('oculto');$('revPainel').classList.remove('oculto');
   $('revNome').textContent=j.name||j.username;$('revSaldo').textContent=j.credits;
+  $('revLogoPreview').src=j.logo_url||'icone-192.png';
   carregarClientes();return true;
 }
 $('btnRevAuth').onclick=async()=>{
@@ -320,6 +345,36 @@ $('btnAtivar').onclick=async()=>{
   carregarClientes();
 };
 if(localStorage.getItem('vision_token'))abrirPainel();
+
+// Minha logo (revendedor)
+let logoEscolhida='';
+$('revLogoFile').onchange=()=>{
+  const f=$('revLogoFile').files[0];
+  logoEscolhida='';
+  if(!f)return;
+  if(!['image/png','image/jpeg'].includes(f.type))return mostra('msgLogo','Formato não aceito. Use imagem PNG ou JPG.',true);
+  if(f.size>512*1024)return mostra('msgLogo','Imagem muito grande. Use uma logo de até 512 KB.',true);
+  const leitor=new FileReader();
+  leitor.onload=()=>{logoEscolhida=String(leitor.result||'');$('revLogoPreview').src=logoEscolhida;mostra('msgLogo','Prévia pronta. Toque em "Salvar minha logo" para valer.');};
+  leitor.readAsDataURL(f);
+};
+$('btnSalvarLogo').onclick=async()=>{
+  if(!logoEscolhida)return mostra('msgLogo','Escolha primeiro a imagem da sua logo.',true);
+  $('btnSalvarLogo').disabled=true;
+  const {j}=await api({action:'reseller_save_logo',token:localStorage.getItem('vision_token')||'',logo_base64:logoEscolhida});
+  $('btnSalvarLogo').disabled=false;
+  if(!j.ok)return mostra('msgLogo',j.error||'Não consegui salvar a logo.',true);
+  logoEscolhida='';$('revLogoFile').value='';
+  if(j.logo_url)$('revLogoPreview').src=j.logo_url;
+  mostra('msgLogo',j.message||'Logo salva!');
+};
+$('btnRemoverLogo').onclick=async()=>{
+  const {j}=await api({action:'reseller_remove_logo',token:localStorage.getItem('vision_token')||''});
+  if(!j.ok)return mostra('msgLogo',j.error||'Não consegui remover a logo.',true);
+  logoEscolhida='';$('revLogoFile').value='';
+  $('revLogoPreview').src='icone-192.png';
+  mostra('msgLogo',j.message||'Logo removida.');
+};
 
 // Baixar o painel (PWA do revendedor)
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}

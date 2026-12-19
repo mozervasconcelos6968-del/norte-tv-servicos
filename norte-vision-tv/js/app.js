@@ -198,10 +198,28 @@
   }
   function visionSite() { return CFG.VISION_SITE || 'nortecoders.com.br/norte-vision'; }
   function visionPrice() { return CFG.PRICE_YEAR || 'R$ 12,99'; }
-  // Marca FIXA Norte Vision: nome e logo não mudam por revenda.
+  // Nome fixo Norte Vision. A logo principal é a do aplicativo
+  // (icon.png); cliente ativado por revendedor que subiu a logo dele
+  // no painel vê a logo do revendedor (vem em logo_url do backend).
+  // Sem logo do revendedor, erro ou offline: logo principal.
   function appName() { return 'Norte Vision'; }
+  var LOGO_KEY = '@nortevision:logo-revendedor';
+  function logoAtual() {
+    if (S.logoUrl) return S.logoUrl;
+    try { return storeGet(LOGO_KEY) || 'icon.png'; } catch (e) { return 'icon.png'; }
+  }
+  function aplicarLogoRevendedor(url) {
+    S.logoUrl = url || null;
+    try {
+      if (url) storeSet(LOGO_KEY, url);
+      else if (typeof localStorage !== 'undefined') localStorage.removeItem(LOGO_KEY);
+    } catch (e) {}
+    var imgs = document.querySelectorAll('img[data-vision-logo]');
+    for (var i = 0; i < imgs.length; i++) imgs[i].src = logoAtual();
+  }
   function logoHtml(cls) {
-    return '<img class="' + cls + '" src="icon.png" alt="Norte Vision" onerror="this.style.display=\'none\'">';
+    return '<img class="' + cls + '" data-vision-logo="1" src="' + logoAtual() +
+      '" alt="Norte Vision" onerror="if(this.src.indexOf(\'icon.png\')<0){this.src=\'icon.png\';}else{this.style.display=\'none\';}">';
   }
 
   function applyTheme() {
@@ -592,6 +610,7 @@
         days_left: state.days_left,
         has_list: !!state.has_list,
         demo: !!demo,
+        logo_url: state.logo_url || null,
         list: list || null,
         savedAt: Date.now()
       }));
@@ -608,6 +627,7 @@
     if (!S.mac) return Promise.resolve();
     return window.NTVVision.deviceStatus(S.mac).then(function (res) {
       S.vision = res;
+      aplicarLogoRevendedor(res.logo_url);
       S.visionOffline = false;
       if (res.status === 'blocked') {
         saveVisionCache(res, null, false);
@@ -693,6 +713,7 @@
 
   function handleVisionState(res) {
     S.vision = res;
+    aplicarLogoRevendedor(res.logo_url);
     S.visionOffline = false;
     if (res.status === 'blocked') {
       saveVisionCache(res, null, false);
