@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Norte Vision — reprodutor de mídia para TV Samsung, LG e Roku, ativado pelo MAC. 7 dias grátis, depois R$ 12,99 por ano. Cadastre a sua lista e assista na sua TV. Norte Coders. WhatsApp 93 99208-4808." />
+<title>Norte Vision — Norte Coders</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#020617;color:#eaf2ff;line-height:1.55}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 18px 56px}
+  header{text-align:center;padding:30px 0 6px}
+  .logo{width:min(300px,80vw);border-radius:18px;display:block;margin:0 auto 14px}
+  .marca{font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:#7dd3fc}
+  h1{font-size:2.6rem;line-height:1.1;margin:10px 0;color:#38bdf8;text-shadow:0 0 26px rgba(56,189,248,.55)}
+  .sub{font-size:1.12rem;color:#c7d7f5;max-width:660px;margin:0 auto}
+  .preco{display:inline-block;margin-top:18px;background:#082f49;border:1px solid #0ea5e9;border-radius:999px;padding:10px 22px;font-weight:700;color:#bae6fd;box-shadow:0 0 22px rgba(14,165,233,.35)}
+  section{margin-top:38px}
+  h2{font-size:1.45rem;margin-bottom:12px;color:#fff}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:#0a1128;border:1px solid #1e3a5f;border-radius:16px;padding:18px}
+  .card h3{color:#7dd3fc;margin-bottom:6px}
+  .card p{color:#c7d7f5}
+  .painel{background:#0a1128;border:1px solid #0ea5e9;border-radius:18px;padding:22px;box-shadow:0 0 30px rgba(14,165,233,.18)}
+  label{display:block;font-weight:600;margin:14px 0 6px;color:#bae6fd}
+  input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #1e3a5f;background:#020617;color:#fff;font-size:1rem}
+  input:focus{outline:2px solid #0ea5e9}
+  .btn{display:inline-block;padding:14px 24px;border-radius:14px;font-weight:700;font-size:1rem;border:0;cursor:pointer;text-decoration:none;margin-top:16px}
+  .btn-azul{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;box-shadow:0 0 18px rgba(37,99,235,.45)}
+  .btn-zap{background:#16a34a;color:#fff}
+  .btn-ghost{background:transparent;border:1px solid #1e3a5f;color:#bae6fd}
+  .abas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .aba{padding:10px 18px;border-radius:999px;border:1px solid #1e3a5f;background:#020617;color:#bae6fd;font-weight:700;cursor:pointer}
+  .aba.ativa{background:#0284c7;color:#fff;border-color:#38bdf8}
+  .msg{margin-top:16px;padding:14px;border-radius:12px;background:#082f49;color:#e0f2fe;display:none;white-space:pre-line}
+  .msg.erro{background:#450a0a;color:#fecaca}
+  .pixbox{margin-top:16px;text-align:center;display:none}
+  .pixbox img{width:min(260px,80vw);border-radius:14px;background:#fff;padding:8px}
+  .pixbox textarea{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #1e3a5f;background:#020617;color:#bae6fd;min-height:74px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #1e3a5f;color:#c7d7f5}
+  th{color:#7dd3fc}
+  .saldo{font-size:1.3rem;font-weight:800;color:#38bdf8}
+  .oculto{display:none}
+  footer{margin-top:48px;text-align:center;color:#7c8db5;font-size:.92rem}
+  footer a{color:#7dd3fc;text-decoration:none}
+  .passos{counter-reset:p}
+  .passos .card h3::before{counter-increment:p;content:counter(p) ". ";color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="../logo-norte-coders.jpg" alt="Logo Norte Coders" />
+    <div class="marca">Norte Coders apresenta</div>
+    <h1>Norte Vision</h1>
+    <p class="sub">Reprodutor de mídia para a sua TV Samsung, LG ou Roku. Você cadastra a <strong>sua lista</strong> aqui pelo MAC da TV e assista direto no aplicativo. Sem lista, ele abre em demonstração.</p>
+    <div class="preco">7 dias grátis &nbsp;•&nbsp; depois R$ 12,99 por ano</div>
+  </header>
+
+  <section>
+    <h2>Como funciona</h2>
+    <div class="grade passos">
+      <div class="card"><h3>Abra o aplicativo na TV</h3><p>Ele mostra o MAC da sua TV e o endereço deste site. Aperte em continuar: seus 7 dias grátis começam ali.</p></div>
+      <div class="card"><h3>Cadastre sua lista aqui</h3><p>Coloque o MAC e cole o link da sua lista — a gente separa servidor, usuário e senha sozinho. Ou preencha na mão.</p></div>
+      <div class="card"><h3>Assista</h3><p>A lista fica guardada só para o seu MAC. Pagou o Pix de R$ 12,99, ativa 1 ano na hora.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Minha TV (cliente)</h2>
+    <div class="painel">
+      <label for="mac">MAC da TV (aparece no aplicativo)</label>
+      <input id="mac" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" />
+      <button class="btn btn-ghost" id="btnStatus">Ver meu plano</button>
+      <div class="msg" id="msgStatus"></div>
+
+      <label for="m3u">Cole o link da sua lista (M3U)</label>
+      <input id="m3u" placeholder="http://servidor/get.php?username=...&password=..." autocomplete="off" />
+      <p style="color:#7c8db5;margin-top:8px">Ou preencha na mão:</p>
+      <label for="server">Servidor (DNS)</label>
+      <input id="server" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
+      <label for="luser">Usuário da lista</label>
+      <input id="luser" autocomplete="off" />
+      <label for="lpass">Senha da lista</label>
+      <input id="lpass" type="password" autocomplete="off" />
+      <button class="btn btn-azul" id="btnLista">Salvar minha lista</button>
+      <div class="msg" id="msgLista"></div>
+
+      <h2 style="margin-top:30px">Ativar 1 ano — R$ 12,99 no Pix</h2>
+      <p style="color:#c7d7f5">Pagou, ativa na hora pelo MAC. Sem mensalidade.</p>
+      <button class="btn btn-azul" id="btnPix">Gerar Pix de R$ 12,99</button>
+      <div class="pixbox" id="pixBox">
+        <img id="pixQr" alt="QR Code Pix" />
+        <textarea id="pixCopia" readonly></textarea>
+        <button class="btn btn-ghost" id="btnCopiar">Copiar código Pix</button>
+        <p style="color:#7c8db5;margin-top:10px">Depois de pagar, a ativação é automática. Se demorar, toque em “Ver meu plano”.</p>
+      </div>
+      <div class="msg" id="msgPix"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Revendedor</h2>
+    <div class="grade" style="margin-bottom:16px">
+      <div class="card"><h3>Pacotes de créditos</h3><p>20 créditos por R$ 180 (R$ 9 cada) • 50 por R$ 400 (R$ 8 cada) • 100 por R$ 600 (R$ 6 cada). <strong>Sem validade</strong>, Pix automático: pagou, os créditos caem na hora. 1 crédito ativa 1 MAC por 1 ano.</p></div>
+      <div class="card"><h3>Painel próprio</h3><p>Cadastre usuário e senha, compre créditos dentro do painel e ative seus clientes pelo MAC. Seus clientes são só seus.</p></div>
+    </div>
+    <div class="painel">
+      <div id="revAuth">
+        <div class="abas">
+          <button class="aba ativa" id="abaLogin">Entrar</button>
+          <button class="aba" id="abaCadastro">Cadastrar revendedor</button>
+        </div>
+        <label for="ruser">Usuário</label>
+        <input id="ruser" autocomplete="username" />
+        <label for="rpass">Senha</label>
+        <input id="rpass" type="password" autocomplete="current-password" />
+        <div id="cadExtra" class="oculto">
+          <label for="rname">Seu nome (opcional)</label>
+          <input id="rname" autocomplete="name" />
+          <label for="rzap">WhatsApp (opcional)</label>
+          <input id="rzap" inputmode="tel" autocomplete="tel" />
+        </div>
+        <button class="btn btn-azul" id="btnRevAuth">Entrar no painel</button>
+        <div class="msg" id="msgRev"></div>
+      </div>
+
+      <div id="revPainel" class="oculto">
+        <p>Olá, <strong id="revNome"></strong> &nbsp;•&nbsp; Saldo: <span class="saldo" id="revSaldo">0</span> créditos</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-azul btn-pacote" data-pacote="p20">20 créditos — R$ 180</button>
+          <button class="btn btn-azul btn-pacote" data-pacote="p50">50 créditos — R$ 400</button>
+          <button class="btn btn-azul btn-pacote" data-pacote="p100">100 créditos — R$ 600</button>
+        </div>
+        <p style="color:#7c8db5;margin-top:8px">R$ 9 / R$ 8 / R$ 6 por crédito, sem validade. Pagou no Pix, cai na hora.</p>
+        <button class="btn btn-ghost" id="btnSair">Sair</button>
+        <div class="pixbox" id="pixBoxRev">
+          <img id="pixQrRev" alt="QR Code Pix" />
+          <textarea id="pixCopiaRev" readonly></textarea>
+          <button class="btn btn-ghost" id="btnCopiarRev">Copiar código Pix</button>
+          <p style="color:#7c8db5;margin-top:10px">Pagou, os créditos caem na hora no seu saldo.</p>
+        </div>
+        <div class="msg" id="msgRevPainel"></div>
+
+        <h2 style="margin-top:30px">Ativar cliente pelo MAC (1 crédito = 1 ano)</h2>
+        <label for="cmac">MAC do cliente</label>
+        <input id="cmac" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" />
+        <label for="cm3u">Link da lista do cliente (opcional)</label>
+        <input id="cm3u" placeholder="Cole o link M3U, se tiver" autocomplete="off" />
+        <button class="btn btn-azul" id="btnAtivar">Ativar por 1 ano (usa 1 crédito)</button>
+        <div class="msg" id="msgAtivar"></div>
+
+        <h2 style="margin-top:30px">Meus clientes</h2>
+        <div id="listaClientes"><p style="color:#7c8db5">Nenhum cliente ativado ainda.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="text-align:center">
+    <h2>Precisa de ajuda?</h2>
+    <p style="color:#c7d7f5;margin-bottom:6px">Suporte todos os dias das 09h às 22h.</p>
+    <a class="btn btn-zap" target="_blank" rel="noopener" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20Norte%20Vision.">WhatsApp 93 99208-4808</a>
+  </section>
+
+  <footer>
+    <p>Norte Vision é um reprodutor de mídia independente da Norte Coders. Não fornecemos conteúdo nem lista: a lista é do cliente ou do revendedor.</p>
+    <p style="margin-top:8px"><a href="/">Norte Coders</a> • Santarém/PA</p>
+  </footer>
+</div>
+<script>
+const API='https://rnmljmkcwhhxkdancdbh.supabase.co/functions/v1/norte-vision';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJubWxqbWtjd2hoeGtkYW5jZGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjI3NjQsImV4cCI6MjExMjY5ODc2NH0.b527ri2IZY8OKBUV7S4zevaN--cH7G41Dc9etcneqh0';
+const $=id=>document.getElementById(id);
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  return {status:r.status,j};
+}
+function mostra(id,texto,erro){const e=$(id);e.textContent=texto;e.className='msg'+(erro?' erro':'');e.style.display='block';}
+function dataBR(ms){return ms?new Date(ms).toLocaleDateString('pt-BR'):'—';}
+function textoStatus(j){
+  const nomes={new:'Teste ainda não começou',demo:'Demonstração (sem lista)',trial:'Teste grátis ativo',active:'Plano ativo',blocked:'Vencido / bloqueado'};
+  let t='MAC '+j.mac+'\nSituação: '+(nomes[j.status]||j.status);
+  if(j.expires_at)t+='\nVence em: '+dataBR(j.expires_at)+' ('+j.days_left+' dias)';
+  t+='\nLista cadastrada: '+(j.has_list?'sim':'não');
+  if(j.message)t+='\n'+j.message;
+  return t;
+}
+$('btnStatus').onclick=async()=>{
+  const {j}=await api({action:'device_status',mac:$('mac').value});
+  if(!j.ok)return mostra('msgStatus',j.error||'Não consegui consultar.',true);
+  mostra('msgStatus',textoStatus(j));
+};
+$('btnLista').onclick=async()=>{
+  const body={action:'save_list',mac:$('mac').value};
+  if($('m3u').value.trim())body.m3u_url=$('m3u').value.trim();
+  else{body.server=$('server').value;body.username=$('luser').value;body.password=$('lpass').value;}
+  const {j}=await api(body);
+  if(!j.ok)return mostra('msgLista',j.error||'Não consegui salvar.',true);
+  let t='Lista salva para o MAC '+j.mac+'!';
+  if(j.extracted)t+='\nServidor: '+j.extracted.server+(j.extracted.username?'\nUsuário: '+j.extracted.username:'');
+  t+='\nAgora abra o aplicativo na TV: sua lista já entra sozinha.';
+  mostra('msgLista',t);
+};
+let pixTimer=null;
+async function gerarPix(kind){
+  const isRev=kind==='rev';
+  const body=isRev?{action:'reseller_buy_credits',pacote:window._pacote||'p100',token:localStorage.getItem('vision_token')||''}:{action:'create_pix',mac:$('mac').value};
+  const {j}=await api(body);
+  const msgId=isRev?'msgRevPainel':'msgPix';
+  if(!j.ok){
+    mostra(msgId,(j.message||j.error||'Pix indisponível agora.')+'\nChame no WhatsApp 93 99208-4808 que ativamos para você.',true);
+    return;
+  }
+  const box=$(isRev?'pixBoxRev':'pixBox'),qr=$(isRev?'pixQrRev':'pixQr'),copia=$(isRev?'pixCopiaRev':'pixCopia');
+  if(j.pix_qr_image)qr.src='data:image/png;base64,'+j.pix_qr_image; else qr.style.display='none';
+  copia.value=j.pix_copia_cola||'';
+  box.style.display='block';
+  mostra(msgId,'Pix gerado. Pague e a ativação é automática.');
+  clearInterval(pixTimer);
+  pixTimer=setInterval(async()=>{
+    const check=isRev?{action:'reseller_check_credits',token:localStorage.getItem('vision_token')||'',payment_id:j.payment_id}
+                     :{action:'check_pix',mac:$('mac').value,payment_id:j.payment_id};
+    const r=await api(check);
+    if(isRev&&r.j.ok&&r.j.credits>Number($('revSaldo').textContent)){
+      clearInterval(pixTimer);$('revSaldo').textContent=r.j.credits;
+      mostra(msgId,'Pagamento confirmado! Créditos no saldo: '+r.j.credits);
+    }
+    if(!isRev&&r.j.paid){clearInterval(pixTimer);mostra(msgId,'Pagamento confirmado!\n'+textoStatus(r.j));}
+  },5000);
+}
+$('btnPix').onclick=()=>gerarPix('mac');
+$('btnCopiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pixCopia').value);mostra('msgPix','Código Pix copiado.');};
+$('btnCopiarRev').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pixCopiaRev').value);mostra('msgRevPainel','Código Pix copiado.');};
+
+// Revendedor
+let modoCadastro=false;
+$('abaLogin').onclick=()=>{modoCadastro=false;$('abaLogin').classList.add('ativa');$('abaCadastro').classList.remove('ativa');$('cadExtra').classList.add('oculto');$('btnRevAuth').textContent='Entrar no painel';};
+$('abaCadastro').onclick=()=>{modoCadastro=true;$('abaCadastro').classList.add('ativa');$('abaLogin').classList.remove('ativa');$('cadExtra').classList.remove('oculto');$('btnRevAuth').textContent='Cadastrar e depois entrar';};
+async function carregarClientes(){
+  const {j}=await api({action:'reseller_clients',token:localStorage.getItem('vision_token')||''});
+  if(!j.ok)return;
+  $('revSaldo').textContent=j.credits;
+  if(!j.clients.length){$('listaClientes').innerHTML='<p style="color:#7c8db5">Nenhum cliente ativado ainda.</p>';return;}
+  const nomes={new:'Sem teste',demo:'Demo',trial:'Teste',active:'Ativo',blocked:'Vencido'};
+  $('listaClientes').innerHTML='<table><tr><th>MAC</th><th>Situação</th><th>Vence</th><th>Lista</th></tr>'+
+    j.clients.map(c=>'<tr><td>'+c.mac+'</td><td>'+(nomes[c.status]||c.status)+'</td><td>'+dataBR(c.expires_at)+'</td><td>'+(c.has_list?'sim':'não')+'</td></tr>').join('')+'</table>';
+}
+async function abrirPainel(){
+  const {j}=await api({action:'reseller_me',token:localStorage.getItem('vision_token')||''});
+  if(!j.ok){localStorage.removeItem('vision_token');return false;}
+  $('revAuth').classList.add('oculto');$('revPainel').classList.remove('oculto');
+  $('revNome').textContent=j.name||j.username;$('revSaldo').textContent=j.credits;
+  carregarClientes();return true;
+}
+$('btnRevAuth').onclick=async()=>{
+  if(modoCadastro){
+    const {j}=await api({action:'reseller_register',username:$('ruser').value,password:$('rpass').value,name:$('rname').value,whatsapp:$('rzap').value});
+    if(!j.ok)return mostra('msgRev',j.error||'Não consegui cadastrar.',true);
+    mostra('msgRev','Cadastro feito! Entrando...');
+  }
+  const {j}=await api({action:'reseller_login',username:$('ruser').value,password:$('rpass').value});
+  if(!j.ok)return mostra('msgRev',j.error||'Não consegui entrar.',true);
+  localStorage.setItem('vision_token',j.token);
+  abrirPainel();
+};
+$('btnSair').onclick=()=>{localStorage.removeItem('vision_token');location.reload();};
+document.querySelectorAll('.btn-pacote').forEach(b=>b.onclick=()=>{window._pacote=b.dataset.pacote;gerarPix('rev');});
+$('btnAtivar').onclick=async()=>{
+  const body={action:'reseller_activate',token:localStorage.getItem('vision_token')||'',mac:$('cmac').value};
+  if($('cm3u').value.trim())body.m3u_url=$('cm3u').value.trim();
+  const {j}=await api(body);
+  if(!j.ok)return mostra('msgAtivar',j.error||'Não consegui ativar.',true);
+  $('revSaldo').textContent=j.credits;
+  mostra('msgAtivar','Cliente ativado por 1 ano!\n'+textoStatus(j)+'\nSaldo restante: '+j.credits+' créditos.');
+  carregarClientes();
+};
+if(localStorage.getItem('vision_token'))abrirPainel();
+</script>
+</body>
+</html>
