@@ -217,7 +217,9 @@
         <p class="sub">Cole o link M3U do cliente — o site separa servidor, usuário e senha sozinho. Ou preencha na mão. Depois de salvar, a senha não aparece mais aqui.</p>
         <label for="macM3u">Link M3U completo</label>
         <textarea id="macM3u" rows="3" placeholder="http://servidor/get.php?username=...&password=..."></textarea>
-        <label for="macServidor">Ou servidor</label>
+        <div class="linha"><button class="btn btn-ghost" id="btnExtrairMac">Extrair DNS, login e senha</button></div>
+        <div class="msg" id="msgExtrairMac"></div>
+        <label for="macServidor">Servidor (DNS) — confira o que foi tirado do link</label>
         <input id="macServidor" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
         <label for="macUsuario">Usuário</label>
         <input id="macUsuario" autocomplete="off" />
@@ -559,10 +561,40 @@ $('btnConfirmMac').onclick=async()=>{
   mostra('msgMac',j.message,'ok');
   await carregarAparelhos();
 };
+
+// Extrair DNS/login/senha do link M3U colado (visível na tela)
+function extrairM3u(link){
+  let raw=String(link||'').trim();
+  if(!raw)return null;
+  if(!/^https?:\/\//i.test(raw))raw='http://'+raw;
+  let u;try{u=new URL(raw);}catch(e){return null;}
+  let user=u.searchParams.get('username')||u.searchParams.get('user')||'';
+  let pass=u.searchParams.get('password')||u.searchParams.get('pass')||'';
+  if(!user||!pass){
+    const m=u.pathname.match(/\/(?:live|movie|series)\/([^/]+)\/([^/]+)\//i);
+    if(m){user=user||decodeURIComponent(m[1]);pass=pass||decodeURIComponent(m[2]);}
+  }
+  return {server:u.origin,username:user,password:pass};
+}
+function aplicarExtrairMac(avisar){
+  const link=$('macM3u').value.trim();
+  if(!link){if(avisar)mostra('msgExtrairMac','Cole primeiro o link M3U do cliente aqui em cima.','erro');return;}
+  const ex=extrairM3u(link);
+  if(!ex){if(avisar)mostra('msgExtrairMac','Esse link não parece um link de lista. Confira e cole de novo, ou preencha na mão abaixo.','erro');return;}
+  $('macServidor').value=ex.server;
+  if(ex.username)$('macUsuario').value=ex.username;
+  if(ex.password)$('macSenha').value=ex.password;
+  if(ex.username&&ex.password)mostra('msgExtrairMac','Pronto! DNS, login e senha tirados do link e preenchidos abaixo. Confira e toque em Salvar lista.','ok');
+  else mostra('msgExtrairMac','Tirei o DNS do link, mas ele não tem login e senha. Preencha usuário e senha na mão abaixo.','erro');
+}
+$('btnExtrairMac').onclick=()=>aplicarExtrairMac(true);
+$('macM3u').addEventListener('paste',()=>setTimeout(()=>aplicarExtrairMac(false),50));
+$('macM3u').addEventListener('change',()=>aplicarExtrairMac(false));
 $('btnFecharListaMac').onclick=()=>{$('listaDoMac').classList.add('oculto');macListaAtual='';};
 $('btnSalvarListaMac').onclick=async()=>{
   const body={action:'admin_device_save_list',token,mac:macListaAtual};
-  if($('macM3u').value.trim())body.m3u_url=$('macM3u').value.trim();
+  if($('macServidor').value.trim()&&$('macUsuario').value.trim()){body.server=$('macServidor').value.trim();body.username=$('macUsuario').value.trim();body.password=$('macSenha').value;}
+  else if($('macM3u').value.trim())body.m3u_url=$('macM3u').value.trim();
   else{body.server=$('macServidor').value.trim();body.username=$('macUsuario').value.trim();body.password=$('macSenha').value;}
   $('btnSalvarListaMac').disabled=true;
   const {j}=await api(body);

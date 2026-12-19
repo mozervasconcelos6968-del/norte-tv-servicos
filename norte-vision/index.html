@@ -99,7 +99,9 @@
 
       <label for="m3u">Cole o link da sua lista (M3U)</label>
       <input id="m3u" placeholder="http://servidor/get.php?username=...&password=..." autocomplete="off" />
-      <p style="color:#7c8db5;margin-top:8px">Ou preencha na mão:</p>
+      <button class="btn btn-ghost" id="btnExtrair">Extrair DNS, login e senha</button>
+      <div class="msg" id="msgExtrair"></div>
+      <p style="color:#7c8db5;margin-top:8px">Confira abaixo o que foi tirado do link. Ou preencha na mão:</p>
       <label for="server">Servidor (DNS)</label>
       <input id="server" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
       <label for="luser">Usuário da lista</label>
@@ -194,6 +196,14 @@
         <input id="cmac" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" />
         <label for="cm3u">Link da lista do cliente (opcional)</label>
         <input id="cm3u" placeholder="Cole o link M3U, se tiver" autocomplete="off" />
+        <button class="btn btn-ghost" id="btnExtrairRev">Extrair DNS, login e senha</button>
+        <div class="msg" id="msgExtrairRev"></div>
+        <label for="cserver">Servidor (DNS) do cliente</label>
+        <input id="cserver" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
+        <label for="cluser">Usuário da lista do cliente</label>
+        <input id="cluser" autocomplete="off" />
+        <label for="clpass">Senha da lista do cliente</label>
+        <input id="clpass" type="password" autocomplete="off" />
         <button class="btn btn-azul" id="btnAtivar">Ativar por 1 ano (usa 1 crédito)</button>
         <div class="msg" id="msgAtivar"></div>
 
@@ -261,9 +271,43 @@ $('btnStatus').onclick=async()=>{
   aplicarLogoCliente(j.logo_url);
   mostra('msgStatus',textoStatus(j));
 };
+
+// Extrair DNS/login/senha do link M3U colado (visível na tela)
+function extrairM3u(link){
+  let raw=String(link||'').trim();
+  if(!raw)return null;
+  if(!/^https?:\/\//i.test(raw))raw='http://'+raw;
+  let u;try{u=new URL(raw);}catch(e){return null;}
+  let user=u.searchParams.get('username')||u.searchParams.get('user')||'';
+  let pass=u.searchParams.get('password')||u.searchParams.get('pass')||'';
+  if(!user||!pass){
+    const m=u.pathname.match(/\/(?:live|movie|series)\/([^/]+)\/([^/]+)\//i);
+    if(m){user=user||decodeURIComponent(m[1]);pass=pass||decodeURIComponent(m[2]);}
+  }
+  return {server:u.origin,username:user,password:pass};
+}
+function ligarExtrair(idLink,idBtn,idMsg,idServer,idUser,idPass){
+  const aplicar=(avisar)=>{
+    const link=$(idLink).value.trim();
+    if(!link){if(avisar)mostra(idMsg,'Cole primeiro o link da lista (M3U) aqui em cima.',true);return;}
+    const ex=extrairM3u(link);
+    if(!ex){if(avisar)mostra(idMsg,'Esse link não parece um link de lista. Confira e cole de novo, ou preencha na mão abaixo.',true);return;}
+    $(idServer).value=ex.server;
+    if(ex.username)$(idUser).value=ex.username;
+    if(ex.password)$(idPass).value=ex.password;
+    if(ex.username&&ex.password)mostra(idMsg,'Pronto! Tirei do link: DNS, login e senha já estão preenchidos abaixo. Confira e toque em salvar/ativar.');
+    else mostra(idMsg,'Tirei o DNS do link, mas ele não tem login e senha. Preencha usuário e senha na mão abaixo — o que você já digitou continua aí.',true);
+  };
+  $(idBtn).onclick=()=>aplicar(true);
+  $(idLink).addEventListener('paste',()=>setTimeout(()=>aplicar(false),50));
+  $(idLink).addEventListener('change',()=>aplicar(false));
+}
+ligarExtrair('m3u','btnExtrair','msgExtrair','server','luser','lpass');
+ligarExtrair('cm3u','btnExtrairRev','msgExtrairRev','cserver','cluser','clpass');
 $('btnLista').onclick=async()=>{
   const body={action:'save_list',mac:$('mac').value};
-  if($('m3u').value.trim())body.m3u_url=$('m3u').value.trim();
+  if($('server').value.trim()&&$('luser').value.trim()){body.server=$('server').value;body.username=$('luser').value;body.password=$('lpass').value;}
+  else if($('m3u').value.trim())body.m3u_url=$('m3u').value.trim();
   else{body.server=$('server').value;body.username=$('luser').value;body.password=$('lpass').value;}
   const {j}=await api(body);
   if(!j.ok)return mostra('msgLista',j.error||'Não consegui salvar.',true);
@@ -349,7 +393,8 @@ $('btnSair').onclick=()=>{localStorage.removeItem('vision_token');location.reloa
 document.querySelectorAll('.btn-pacote').forEach(b=>b.onclick=()=>{window._pacote=b.dataset.pacote;gerarPix('rev');});
 $('btnAtivar').onclick=async()=>{
   const body={action:'reseller_activate',token:localStorage.getItem('vision_token')||'',mac:$('cmac').value};
-  if($('cm3u').value.trim())body.m3u_url=$('cm3u').value.trim();
+  if($('cserver').value.trim()&&$('cluser').value.trim()){body.server=$('cserver').value.trim();body.username=$('cluser').value.trim();body.password=$('clpass').value;}
+  else if($('cm3u').value.trim())body.m3u_url=$('cm3u').value.trim();
   const {j}=await api(body);
   if(!j.ok)return mostra('msgAtivar',j.error||'Não consegui ativar.',true);
   $('revSaldo').textContent=j.credits;
