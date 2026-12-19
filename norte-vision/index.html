@@ -265,6 +265,14 @@ function aplicarLogoCliente(url){
   img.onerror=()=>{img.onerror=null;img.src=LOGO_PRINCIPAL;};
   img.src=url||LOGO_PRINCIPAL;
 }
+// MAC formatado ao digitar (AA:BB:...) p/ comparar com a tela da TV
+// dígito por dígito — um dígito trocado salva a lista na TV errada.
+document.querySelectorAll('#mac,#cmac').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+    const h=inp.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase().slice(0,12);
+    inp.value=h.match(/.{1,2}/g)?.join(':')||'';
+  });
+});
 $('btnStatus').onclick=async()=>{
   const {j}=await api({action:'device_status',mac:$('mac').value});
   if(!j.ok)return mostra('msgStatus',j.error||'Não consegui consultar.',true);
@@ -310,10 +318,12 @@ $('btnLista').onclick=async()=>{
   else if($('m3u').value.trim())body.m3u_url=$('m3u').value.trim();
   else{body.server=$('server').value;body.username=$('luser').value;body.password=$('lpass').value;}
   const {j}=await api(body);
-  if(!j.ok)return mostra('msgLista',j.error||'Não consegui salvar.',true);
-  let t='Lista salva para o MAC '+j.mac+'!';
+  if(!j.ok)return mostra('msgLista',j.error||'Não consegui salvar. Confira o MAC e a lista e tente de novo.',true);
+  $('mac').value=j.mac;
+  let t='Lista salva para o MAC '+j.mac+'.';
   if(j.extracted)t+='\nServidor: '+j.extracted.server+(j.extracted.username?'\nUsuário: '+j.extracted.username:'');
-  t+='\nAgora abra o aplicativo na TV: sua lista já entra sozinha.';
+  if(j.aviso)t+='\n⚠️ '+j.aviso;
+  t+='\nFeche e abra o aplicativo na TV e aperte Continuar: entra na sua lista, não na demonstração.';
   mostra('msgLista',t);
 };
 let pixTimer=null;
