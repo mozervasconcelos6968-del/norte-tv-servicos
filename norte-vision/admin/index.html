@@ -27,8 +27,15 @@
   .painel{background:#0a1128;border:1px solid #0ea5e9;border-radius:18px;padding:22px;box-shadow:0 0 30px rgba(14,165,233,.18)}
   .card{background:#0a1128;border:1px solid #1e3a5f;border-radius:16px;padding:18px;margin-top:14px}
   label{display:block;font-weight:600;margin:14px 0 6px;color:#bae6fd}
-  input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #1e3a5f;background:#020617;color:#fff;font-size:1rem}
-  input:focus,select:focus{outline:2px solid #0ea5e9}
+  input,select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #1e3a5f;background:#020617;color:#fff;font-size:1rem;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid #0ea5e9}
+  .btn-pequeno{padding:9px 13px;font-size:.92rem;margin-top:8px}
+  .selo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700}
+  .selo.pago{background:#052e16;color:#4ade80;border:1px solid #16a34a}
+  .selo.teste{background:#082f49;color:#7dd3fc;border:1px solid #0ea5e9}
+  .selo.novo{background:#1e293b;color:#c7d7f5;border:1px solid #475569}
+  .selo.vencido{background:#450a0a;color:#fca5a5;border:1px solid #b91c1c}
+  .selo.bloqueado{background:#450a0a;color:#fff;border:1px solid #ef4444}
   .btn{display:inline-block;padding:14px 22px;border-radius:14px;font-weight:700;font-size:1rem;border:0;cursor:pointer;text-decoration:none;margin-top:16px}
   .btn-azul{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;box-shadow:0 0 18px rgba(37,99,235,.45)}
   .btn-ghost{background:transparent;border:1px solid #1e3a5f;color:#bae6fd}
@@ -173,6 +180,58 @@
     </section>
 
     <section class="painel">
+      <h2>Aparelhos (MAC)</h2>
+      <p class="sub">Cadastre a TV pelo MAC que aparece na tela do aplicativo e ative por aqui, sem depender do Pix. Dá para ativar 1 ano na mão, iniciar o teste de 7 dias, bloquear e cadastrar a lista do aparelho.</p>
+
+      <div class="card">
+        <h2>Cadastrar TV pelo MAC</h2>
+        <label for="novoMac">MAC da TV</label>
+        <input id="novoMac" placeholder="Ex.: AA:BB:CC:DD:EE:FF (pode colar sem os dois-pontos)" autocomplete="off" style="text-transform:uppercase" />
+        <label for="novoMacApelido">Nome/apelido do cliente (opcional)</label>
+        <input id="novoMacApelido" placeholder="Ex.: TV da sala do João" maxlength="80" autocomplete="off" />
+        <label for="novoMacModo">Ao cadastrar</label>
+        <select id="novoMacModo">
+          <option value="register" selected>Só cadastrar (teste começa no Continuar do aplicativo)</option>
+          <option value="trial">Iniciar teste de 7 dias agora</option>
+          <option value="year">Ativar 1 ano na mão</option>
+        </select>
+        <button class="btn btn-azul" id="btnCadastrarMac" style="width:100%">Cadastrar MAC</button>
+        <div class="msg" id="msgNovoMac"></div>
+      </div>
+
+      <label for="buscaMac">Buscar aparelho</label>
+      <input id="buscaMac" placeholder="Digite o MAC ou o apelido" autocomplete="off" />
+      <div id="listaMac"><p class="dica">Carregando…</p></div>
+
+      <div class="card oculto" id="confirmMac">
+        <p id="confirmMacTexto" style="color:#fff"></p>
+        <div class="linha">
+          <button class="btn btn-azul" id="btnConfirmMac">Confirmar</button>
+          <button class="btn btn-ghost" id="btnCancelMac">Cancelar</button>
+        </div>
+      </div>
+      <div class="msg" id="msgMac"></div>
+
+      <div class="card oculto" id="listaDoMac">
+        <h2>Lista da TV <span id="listaMacTitulo" style="color:#38bdf8"></span></h2>
+        <p class="sub">Cole o link M3U do cliente — o site separa servidor, usuário e senha sozinho. Ou preencha na mão. Depois de salvar, a senha não aparece mais aqui.</p>
+        <label for="macM3u">Link M3U completo</label>
+        <textarea id="macM3u" rows="3" placeholder="http://servidor/get.php?username=...&password=..."></textarea>
+        <label for="macServidor">Ou servidor</label>
+        <input id="macServidor" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
+        <label for="macUsuario">Usuário</label>
+        <input id="macUsuario" autocomplete="off" />
+        <label for="macSenha">Senha</label>
+        <input id="macSenha" type="password" autocomplete="off" />
+        <div class="linha">
+          <button class="btn btn-azul" id="btnSalvarListaMac">Salvar lista</button>
+          <button class="btn btn-ghost" id="btnFecharListaMac">Fechar</button>
+        </div>
+        <div class="msg" id="msgListaMac"></div>
+      </div>
+    </section>
+
+    <section class="painel">
       <h2>Revendedores e crédito avulso</h2>
       <p class="sub">Para vender para quem você conhece, sem Pix: cadastre o revendedor aqui ou passe crédito avulso para quem já tem conta. Entra no mesmo saldo dele, sem validade — 1 crédito ativa 1 cliente por 1 ano.</p>
 
@@ -305,8 +364,73 @@ async function carregarPainel(){
   $('ultimasRev').innerHTML=j.ultimas_ativacoes_revendedor.length
     ? j.ultimas_ativacoes_revendedor.map(a=>'<div class="item">MAC '+esc(a.mac)+'<br>'+dataBR(a.quando)+'</div>').join('')
     : '<p class="dica">Nenhuma ainda.</p>';
+  await carregarAparelhos();
   await carregarRevendedores();
   await carregarHistorico();
+}
+
+let aparelhos=[];
+const ESTADO_MAC={novo:'Novo',teste:'Em teste',pago:'Pago / ativo',vencido:'Vencido',bloqueado:'Bloqueado'};
+async function carregarAparelhos(){
+  const busca=$('buscaMac').value.trim();
+  const {j}=await api({action:'admin_devices',token,busca});
+  if(!j.ok){$('listaMac').innerHTML='<p class="dica">Não consegui carregar os aparelhos agora.</p>';return;}
+  aparelhos=j.aparelhos;
+  $('listaMac').innerHTML=aparelhos.length
+    ? aparelhos.map(a=>{
+        const venc=a.vencimento?new Date(a.vencimento).toLocaleDateString('pt-BR'):'—';
+        const dias=(a.estado==='pago'||a.estado==='teste')?' • faltam '+a.dias_restantes+' dia(s)':'';
+        return '<div class="item"><strong style="color:#fff">'+esc(a.mac)+'</strong>'
+          +(a.apelido?' • '+esc(a.apelido):'')
+          +' <span class="selo '+esc(a.estado)+'">'+esc(ESTADO_MAC[a.estado]||a.estado)+'</span><br>'
+          +'Vencimento: '+venc+dias+' • Lista: '+(a.tem_lista?'cadastrada':'sem lista (demonstração)')
+          +(a.revendedor?'<br>Revendedor: '+esc(a.revendedor):'')
+          +(a.ultima_vez?'<br>Última vez visto: '+dataBR(a.ultima_vez):'')
+          +'<div class="linha">'
+          +'<button class="btn btn-azul btn-pequeno" data-mac-acao="activate_year" data-mac="'+esc(a.mac)+'">Ativar 1 ano</button>'
+          +'<button class="btn btn-ghost btn-pequeno" data-mac-acao="start_trial" data-mac="'+esc(a.mac)+'">Teste 7 dias</button>'
+          +(a.estado==='bloqueado'
+            ? '<button class="btn btn-ghost btn-pequeno" data-mac-acao="unblock" data-mac="'+esc(a.mac)+'">Desbloquear</button>'
+            : '<button class="btn btn-perigo btn-pequeno" data-mac-acao="block" data-mac="'+esc(a.mac)+'">Bloquear</button>')
+          +'<button class="btn btn-ghost btn-pequeno" data-mac-lista="'+esc(a.mac)+'">Cadastrar lista</button>'
+          +'<button class="btn btn-ghost btn-pequeno" data-mac-apelido="'+esc(a.mac)+'">Apelido</button>'
+          +'</div></div>';
+      }).join('')
+    : '<p class="dica">Nenhum aparelho encontrado. Cadastre o primeiro MAC acima.</p>';
+  document.querySelectorAll('[data-mac-acao]').forEach(b=>b.onclick=()=>pedirConfirmMac(b.dataset.mac,b.dataset.macAcao));
+  document.querySelectorAll('[data-mac-lista]').forEach(b=>b.onclick=()=>abrirListaMac(b.dataset.macLista));
+  document.querySelectorAll('[data-mac-apelido]').forEach(b=>b.onclick=()=>editarApelidoMac(b.dataset.macApelido));
+}
+let macPendente=null;
+function pedirConfirmMac(mac,op){
+  const textos={
+    activate_year:'Ativar/renovar a TV '+mac+' por 1 ano na mão, sem Pix?',
+    start_trial:'Iniciar/reiniciar o teste de 7 dias da TV '+mac+' a partir de agora?',
+    block:'Bloquear a TV '+mac+'? O aplicativo para de receber a lista até desbloquear.',
+    unblock:'Desbloquear a TV '+mac+'?',
+  };
+  macPendente={mac,op};
+  $('confirmMacTexto').textContent=textos[op]||'Confirmar?';
+  $('confirmMac').classList.remove('oculto');
+  $('confirmMac').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function editarApelidoMac(mac){
+  const atual=(aparelhos.find(a=>a.mac===mac)||{}).apelido||'';
+  const apelido=prompt('Nome/apelido do cliente da TV '+mac+':',atual);
+  if(apelido===null)return;
+  const {j}=await api({action:'admin_device_action',token,mac,op:'set_nickname',apelido});
+  if(!j.ok)return mostra('msgMac',j.error||'Não consegui salvar o apelido agora.','erro');
+  mostra('msgMac',j.message,'ok');
+  await carregarAparelhos();
+}
+let macListaAtual='';
+function abrirListaMac(mac){
+  macListaAtual=mac;
+  $('listaMacTitulo').textContent=mac;
+  $('macM3u').value='';$('macServidor').value='';$('macUsuario').value='';$('macSenha').value='';
+  $('msgListaMac').style.display='none';
+  $('listaDoMac').classList.remove('oculto');
+  $('listaDoMac').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 async function carregarRevendedores(){
@@ -407,6 +531,46 @@ $('btnVerToken').onclick=()=>{
   const e=$('webhookToken');
   e.type=e.type==='password'?'text':'password';
   $('btnVerToken').textContent=e.type==='password'?'Mostrar token':'Esconder token';
+};
+
+let buscaMacTimer=null;
+$('buscaMac').addEventListener('input',()=>{clearTimeout(buscaMacTimer);buscaMacTimer=setTimeout(carregarAparelhos,350);});
+$('btnCadastrarMac').onclick=async()=>{
+  const mac=$('novoMac').value.trim();
+  if(mac.replace(/[^0-9a-fA-F]/g,'').length!==12)
+    return mostra('msgNovoMac','MAC inválido. Confira o MAC da TV (ex.: AA:BB:CC:DD:EE:FF).','erro');
+  $('btnCadastrarMac').disabled=true;
+  const {j}=await api({action:'admin_create_device',token,mac,apelido:$('novoMacApelido').value.trim(),modo:$('novoMacModo').value});
+  $('btnCadastrarMac').disabled=false;
+  if(!j.ok)return mostra('msgNovoMac',j.error||'Não consegui cadastrar agora.','erro');
+  $('novoMac').value='';$('novoMacApelido').value='';$('novoMacModo').value='register';
+  mostra('msgNovoMac',j.message,'ok');
+  await carregarAparelhos();
+};
+$('btnCancelMac').onclick=()=>{macPendente=null;$('confirmMac').classList.add('oculto');};
+$('btnConfirmMac').onclick=async()=>{
+  if(!macPendente)return;
+  $('btnConfirmMac').disabled=true;
+  const {j}=await api({action:'admin_device_action',token,...macPendente});
+  $('btnConfirmMac').disabled=false;
+  macPendente=null;
+  $('confirmMac').classList.add('oculto');
+  if(!j.ok)return mostra('msgMac',j.error||'Não consegui fazer isso agora.','erro');
+  mostra('msgMac',j.message,'ok');
+  await carregarAparelhos();
+};
+$('btnFecharListaMac').onclick=()=>{$('listaDoMac').classList.add('oculto');macListaAtual='';};
+$('btnSalvarListaMac').onclick=async()=>{
+  const body={action:'admin_device_save_list',token,mac:macListaAtual};
+  if($('macM3u').value.trim())body.m3u_url=$('macM3u').value.trim();
+  else{body.server=$('macServidor').value.trim();body.username=$('macUsuario').value.trim();body.password=$('macSenha').value;}
+  $('btnSalvarListaMac').disabled=true;
+  const {j}=await api(body);
+  $('btnSalvarListaMac').disabled=false;
+  if(!j.ok)return mostra('msgListaMac',j.error||'Não consegui salvar a lista agora.','erro');
+  $('macM3u').value='';$('macSenha').value='';
+  mostra('msgListaMac',j.message+(j.extraido&&j.extraido.server?' Servidor: '+j.extraido.server+(j.extraido.username?' • usuário: '+j.extraido.username:''):''),'ok');
+  await carregarAparelhos();
 };
 
 let buscaTimer=null;
