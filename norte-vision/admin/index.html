@@ -172,6 +172,58 @@
       </div>
     </section>
 
+    <section class="painel">
+      <h2>Revendedores e crédito avulso</h2>
+      <p class="sub">Para vender para quem você conhece, sem Pix: cadastre o revendedor aqui ou passe crédito avulso para quem já tem conta. Entra no mesmo saldo dele, sem validade — 1 crédito ativa 1 cliente por 1 ano.</p>
+
+      <label for="buscaRev">Buscar revendedor</label>
+      <input id="buscaRev" placeholder="Digite o usuário ou nome" autocomplete="off" />
+      <div id="listaRev"><p class="dica">Carregando…</p></div>
+
+      <div class="card">
+        <h2>Passar crédito avulso</h2>
+        <label for="credRev">Revendedor</label>
+        <select id="credRev"></select>
+        <label for="credQtd">Quantidade de créditos</label>
+        <input id="credQtd" type="number" min="1" step="1" placeholder="Ex.: 5, 10, 37" inputmode="numeric" />
+        <label for="credMotivo">Motivo (opcional)</label>
+        <input id="credMotivo" placeholder="Ex.: venda, promoção, bônus" maxlength="120" autocomplete="off" />
+        <div class="linha">
+          <button class="btn btn-azul" id="btnAddCred">Adicionar créditos</button>
+          <button class="btn btn-perigo" id="btnRetCred">Retirar créditos</button>
+        </div>
+        <div class="card oculto" id="confirmCred">
+          <p id="confirmCredTexto" style="color:#fff"></p>
+          <div class="linha">
+            <button class="btn btn-azul" id="btnConfirmCred">Confirmar</button>
+            <button class="btn btn-ghost" id="btnCancelCred">Cancelar</button>
+          </div>
+        </div>
+        <div class="msg" id="msgCred"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cadastrar revendedor</h2>
+        <label for="novoRevUsuario">Usuário (sem espaço)</label>
+        <input id="novoRevUsuario" placeholder="Ex.: joaosilva" autocomplete="off" />
+        <label for="novoRevSenha">Senha inicial (pelo menos 6 caracteres)</label>
+        <input id="novoRevSenha" type="text" placeholder="Senha que você vai passar para ele" autocomplete="off" />
+        <label for="novoRevNome">Nome (opcional)</label>
+        <input id="novoRevNome" autocomplete="off" />
+        <label for="novoRevWhats">WhatsApp (opcional)</label>
+        <input id="novoRevWhats" inputmode="tel" autocomplete="off" />
+        <label for="novoRevSaldo">Saldo inicial de créditos (opcional)</label>
+        <input id="novoRevSaldo" type="number" min="0" step="1" placeholder="0" inputmode="numeric" />
+        <button class="btn btn-azul" id="btnCadastrarRev" style="width:100%">Cadastrar revendedor</button>
+        <div class="msg" id="msgNovoRev"></div>
+      </div>
+
+      <div class="card">
+        <h2>Histórico de crédito manual</h2>
+        <div id="historicoCred"><p class="dica">Nenhuma movimentação manual ainda.</p></div>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Trocar a senha de dono</h2>
       <label for="senhaAtual">Senha atual</label>
@@ -210,6 +262,7 @@ const API='https://rnmljmkcwhhxkdancdbh.supabase.co/functions/v1/norte-vision';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJubWxqbWtjd2hoeGtkYW5jZGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjI3NjQsImV4cCI6MjExMjY5ODc2NH0.b527ri2IZY8OKBUV7S4zevaN--cH7G41Dc9etcneqh0';
 const $=id=>document.getElementById(id);
 let token=sessionStorage.getItem('vision_admin_token')||'';
+let revendedores=[];
 async function api(body){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
@@ -252,6 +305,28 @@ async function carregarPainel(){
   $('ultimasRev').innerHTML=j.ultimas_ativacoes_revendedor.length
     ? j.ultimas_ativacoes_revendedor.map(a=>'<div class="item">MAC '+esc(a.mac)+'<br>'+dataBR(a.quando)+'</div>').join('')
     : '<p class="dica">Nenhuma ainda.</p>';
+  await carregarRevendedores();
+  await carregarHistorico();
+}
+
+async function carregarRevendedores(){
+  const busca=$('buscaRev').value.trim();
+  const {j}=await api({action:'admin_resellers',token,busca});
+  if(!j.ok){$('listaRev').innerHTML='<p class="dica">Não consegui carregar os revendedores agora.</p>';return;}
+  revendedores=j.revendedores;
+  $('listaRev').innerHTML=revendedores.length
+    ? revendedores.map(r=>'<div class="item"><strong style="color:#fff">'+esc(r.username)+'</strong>'+(r.name?' • '+esc(r.name):'')+'<br>Saldo: <strong style="color:#38bdf8">'+r.credits+' crédito(s)</strong> • '+r.clientes+' cliente(s) ativado(s)<br>Cadastrado em '+dataBR(r.created_at)+'</div>').join('')
+    : '<p class="dica">Nenhum revendedor encontrado. Cadastre o primeiro abaixo.</p>';
+  const sel=$('credRev'), atual=sel.value;
+  sel.innerHTML=revendedores.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.username)+' — saldo '+r.credits+'</option>').join('');
+  if(atual&&revendedores.some(r=>r.id===atual))sel.value=atual;
+}
+async function carregarHistorico(){
+  const {j}=await api({action:'admin_credit_history',token});
+  if(!j.ok)return;
+  $('historicoCred').innerHTML=j.historico.length
+    ? j.historico.map(m=>'<div class="item"><strong style="color:'+(m.delta>0?'#4ade80':'#fca5a5')+'">'+(m.delta>0?'+':'')+m.delta+'</strong> • '+esc(m.username)+' • '+esc(m.motivo)+(m.saldo_depois!=null?' • saldo depois: '+m.saldo_depois:'')+'<br>'+dataBR(m.quando)+'</div>').join('')
+    : '<p class="dica">Nenhuma movimentação manual ainda.</p>';
 }
 
 async function inicio(){
@@ -332,6 +407,56 @@ $('btnVerToken').onclick=()=>{
   const e=$('webhookToken');
   e.type=e.type==='password'?'text':'password';
   $('btnVerToken').textContent=e.type==='password'?'Mostrar token':'Esconder token';
+};
+
+let buscaTimer=null;
+$('buscaRev').addEventListener('input',()=>{clearTimeout(buscaTimer);buscaTimer=setTimeout(carregarRevendedores,350);});
+
+let credPendente=null;
+function pedirConfirmCred(sinal){
+  const r=revendedores.find(x=>x.id===$('credRev').value);
+  const qtd=parseInt($('credQtd').value,10);
+  if(!r)return mostra('msgCred','Escolha o revendedor primeiro. Se a lista estiver vazia, cadastre ele abaixo.','erro');
+  if(!Number.isInteger(qtd)||qtd<1)return mostra('msgCred','Digite a quantidade de créditos (ex.: 5).','erro');
+  const delta=sinal*qtd, depois=r.credits+delta;
+  if(depois<0)return mostra('msgCred',r.username+' só tem '+r.credits+' crédito(s). Não dá para retirar '+qtd+'.','erro');
+  credPendente={reseller_id:r.id,delta,motivo:$('credMotivo').value.trim()};
+  $('confirmCredTexto').textContent=(delta>0?'Adicionar ':'Retirar ')+qtd+' crédito(s) '+(delta>0?'para ':'de ')+r.username+'? Saldo: '+r.credits+' → '+depois+'.';
+  $('confirmCred').classList.remove('oculto');
+  $('msgCred').style.display='none';
+}
+$('btnAddCred').onclick=()=>pedirConfirmCred(1);
+$('btnRetCred').onclick=()=>pedirConfirmCred(-1);
+$('btnCancelCred').onclick=()=>{credPendente=null;$('confirmCred').classList.add('oculto');};
+$('btnConfirmCred').onclick=async()=>{
+  if(!credPendente)return;
+  $('btnConfirmCred').disabled=true;
+  const {j}=await api({action:'admin_adjust_credits',token,...credPendente});
+  $('btnConfirmCred').disabled=false;
+  credPendente=null;
+  $('confirmCred').classList.add('oculto');
+  if(!j.ok)return mostra('msgCred',j.error||'Não consegui mexer no saldo agora.','erro');
+  $('credQtd').value='';$('credMotivo').value='';
+  mostra('msgCred',j.message,'ok');
+  await carregarRevendedores();
+  await carregarHistorico();
+};
+
+$('btnCadastrarRev').onclick=async()=>{
+  const usuario=$('novoRevUsuario').value.trim().toLowerCase();
+  const senha=$('novoRevSenha').value;
+  if(!/^[a-z0-9._-]{3,30}$/.test(usuario))return mostra('msgNovoRev','Usuário: 3 a 30 letras/números, sem espaço.','erro');
+  if(senha.length<6)return mostra('msgNovoRev','Senha inicial com pelo menos 6 caracteres.','erro');
+  $('btnCadastrarRev').disabled=true;
+  const {j}=await api({action:'admin_create_reseller',token,username:usuario,password:senha,
+    name:$('novoRevNome').value.trim(),whatsapp:$('novoRevWhats').value.trim(),
+    creditos_iniciais:$('novoRevSaldo').value===''?0:parseInt($('novoRevSaldo').value,10)});
+  $('btnCadastrarRev').disabled=false;
+  if(!j.ok)return mostra('msgNovoRev',j.error||'Não consegui cadastrar agora.','erro');
+  $('novoRevUsuario').value='';$('novoRevSenha').value='';$('novoRevNome').value='';$('novoRevWhats').value='';$('novoRevSaldo').value='';
+  mostra('msgNovoRev',j.message,'ok');
+  await carregarRevendedores();
+  await carregarHistorico();
 };
 
 $('btnTrocarSenha').onclick=async()=>{
