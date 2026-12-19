@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0284c7" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Vision Admin" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="../icone-180.png" />
+<link rel="icon" type="image/png" href="../icone-192.png" />
 <title>Painel do dono — Norte Vision</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -43,6 +51,17 @@
   .item{padding:10px 0;border-bottom:1px solid #1e3a5f;color:#c7d7f5}
   .item:last-child{border-bottom:0}
   .oculto{display:none!important}
+  .baixar-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#082f49;border:1px solid #0ea5e9;border-radius:14px;padding:14px 16px;margin-top:18px}
+  .baixar-box img{width:52px;height:52px;border-radius:12px}
+  .baixar-box .txt{flex:1;min-width:180px}
+  .baixar-box .txt strong{color:#fff}
+  .baixar-box .txt p{color:#c7d7f5;font-size:.95rem}
+  .baixar-box .btn{margin-top:0}
+  .modal-fundo{position:fixed;inset:0;background:rgba(2,6,23,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal{background:#0a1128;border:1px solid #0ea5e9;border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 0 34px rgba(14,165,233,.35)}
+  .modal h3{color:#fff;margin-bottom:10px}
+  .modal p,.modal li{color:#c7d7f5}
+  .modal ol{margin:8px 0 14px 20px}
   footer{text-align:center;color:#7c8db5;margin-top:36px;font-size:.92rem}
 </style>
 </head>
@@ -53,6 +72,12 @@
     <h1>Painel do dono</h1>
     <p class="sub">Norte Vision — chave do Asaas e números do aplicativo. Só você entra aqui.</p>
   </header>
+
+  <div class="baixar-box" id="baixarBox">
+    <img src="../icone-192.png" alt="Ícone Norte Vision" />
+    <div class="txt"><strong>Baixe meu painel no celular</strong><p>Instale como aplicativo: fica o ícone “Vision Admin” na tela inicial e abre direto aqui. Continua pedindo sua senha de dono.</p></div>
+    <button class="btn btn-azul" id="btnBaixarPainel">⬇ Baixar meu painel</button>
+  </div>
 
   <section id="telaCarregando">
     <div class="painel"><p class="sub">Carregando…</p></div>
@@ -163,6 +188,21 @@
   </div>
 
   <footer>Norte Vision • Norte Coders • Santarém/PA</footer>
+</div>
+
+<div class="modal-fundo" id="modalBaixar">
+  <div class="modal">
+    <h3>Baixar meu painel</h3>
+    <div id="passosAndroid">
+      <p><strong style="color:#7dd3fc">No Android (Chrome):</strong></p>
+      <ol><li>Toque no menu <strong>⋮</strong> do navegador (canto de cima).</li><li>Toque em <strong>Instalar aplicativo</strong> (ou “Adicionar à tela inicial”).</li><li>Confirme em <strong>Instalar</strong>. O ícone “Vision Admin” fica na tela inicial.</li></ol>
+    </div>
+    <div id="passosIphone">
+      <p><strong style="color:#7dd3fc">No iPhone (Safari):</strong></p>
+      <ol><li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta pra cima).</li><li>Toque em <strong>Adicionar à Tela de Início</strong>.</li><li>Toque em <strong>Adicionar</strong>. O ícone “Vision Admin” fica na tela inicial.</li></ol>
+    </div>
+    <button class="btn btn-azul" id="btnFecharModal" style="width:100%">Entendi</button>
+  </div>
 </div>
 
 <script>
@@ -305,6 +345,30 @@ $('btnSair').onclick=async()=>{
   token='';sessionStorage.removeItem('vision_admin_token');
   tela('telaLogin');
 };
+
+// Baixar meu painel (PWA do admin)
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+let promptInstalar=null;
+const btnBaixar=$('btnBaixarPainel');
+function marcarInstalado(){btnBaixar.textContent='✓ Painel instalado';btnBaixar.disabled=true;btnBaixar.style.opacity='.75';}
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){marcarInstalado();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;});
+window.addEventListener('appinstalled',()=>{promptInstalar=null;marcarInstalado();});
+btnBaixar.onclick=async()=>{
+  if(btnBaixar.disabled)return;
+  if(promptInstalar){
+    promptInstalar.prompt();
+    const escolha=await promptInstalar.userChoice.catch(()=>null);
+    if(escolha&&escolha.outcome==='accepted'){promptInstalar=null;marcarInstalado();}
+    return;
+  }
+  const ehIphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('passosAndroid').style.display=ehIphone?'none':'block';
+  $('passosIphone').style.display=ehIphone?'block':'none';
+  $('modalBaixar').style.display='flex';
+};
+$('btnFecharModal').onclick=()=>{$('modalBaixar').style.display='none';};
+$('modalBaixar').onclick=e=>{if(e.target.id==='modalBaixar')$('modalBaixar').style.display='none';};
 
 inicio();
 </script>

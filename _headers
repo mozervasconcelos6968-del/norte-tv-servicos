@@ -35,3 +35,10 @@
 /norte-vision/admin/index.html
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
+/norte-vision/admin/sw.js
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+/norte-vision/admin/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+  X-Robots-Tag: noindex, nofollow
