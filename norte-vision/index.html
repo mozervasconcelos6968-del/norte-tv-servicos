@@ -211,7 +211,11 @@ async function gerarPix(kind){
   const {j}=await api(body);
   const msgId=isRev?'msgRevPainel':'msgPix';
   if(!j.ok){
-    mostra(msgId,(j.message||j.error||'Pix indisponível agora.')+'\nChame no WhatsApp 93 99208-4808 que ativamos para você.',true);
+    const bruto=j.message||j.error||'Pix indisponível agora.';
+    const texto=bruto.includes('Pix automático em preparação')
+      ? 'Pix automático em preparação. Chame no WhatsApp 93 99208-4808 que ativamos para você.'
+      : bruto+(bruto.includes('99208-4808')?'':'\nChame no WhatsApp 93 99208-4808 que ativamos para você.');
+    mostra(msgId,texto,true);
     return;
   }
   const box=$(isRev?'pixBoxRev':'pixBox'),qr=$(isRev?'pixQrRev':'pixQr'),copia=$(isRev?'pixCopiaRev':'pixCopia');
