@@ -6,6 +6,14 @@
 <meta name="color-scheme" content="dark" />
 <meta name="description" content="Norte Vision — reprodutor de mídia para TV Samsung, LG e Roku, ativado pelo MAC. 7 dias grátis, depois R$ 12,99 por ano. Cadastre a sua lista e assista na sua TV. Norte Coders. WhatsApp 93 99208-4808." />
 <title>Norte Vision — Norte Coders</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0284c7" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Vision Revenda" />
+<link rel="apple-touch-icon" href="icone-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#020617;color:#eaf2ff;line-height:1.55}
@@ -45,6 +53,17 @@
   .oculto{display:none}
   footer{margin-top:48px;text-align:center;color:#7c8db5;font-size:.92rem}
   footer a{color:#7dd3fc;text-decoration:none}
+  .baixar-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#082f49;border:1px solid #0ea5e9;border-radius:14px;padding:14px 16px;margin-bottom:18px}
+  .baixar-box img{width:52px;height:52px;border-radius:12px}
+  .baixar-box .txt{flex:1;min-width:180px}
+  .baixar-box .txt strong{color:#fff}
+  .baixar-box .txt p{color:#c7d7f5;font-size:.95rem}
+  .baixar-box .btn{margin-top:0}
+  .modal-fundo{position:fixed;inset:0;background:rgba(2,6,23,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal{background:#0a1128;border:1px solid #0ea5e9;border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 0 34px rgba(14,165,233,.35)}
+  .modal h3{color:#fff;margin-bottom:10px}
+  .modal p,.modal li{color:#c7d7f5}
+  .modal ol{margin:8px 0 14px 20px}
   .passos{counter-reset:p}
   .passos .card h3::before{counter-increment:p;content:counter(p) ". ";color:#38bdf8}
 </style>
@@ -101,13 +120,18 @@
     </div>
   </section>
 
-  <section>
+  <section id="revendedor">
     <h2>Revendedor</h2>
     <div class="grade" style="margin-bottom:16px">
       <div class="card"><h3>Pacotes de créditos</h3><p>20 créditos por R$ 180 (R$ 9 cada) • 50 por R$ 400 (R$ 8 cada) • 100 por R$ 600 (R$ 6 cada). <strong>Sem validade</strong>, Pix automático: pagou, os créditos caem na hora. 1 crédito ativa 1 MAC por 1 ano.</p></div>
       <div class="card"><h3>Painel próprio</h3><p>Cadastre usuário e senha, compre créditos dentro do painel e ative seus clientes pelo MAC. Seus clientes são só seus.</p></div>
     </div>
     <div class="painel">
+      <div class="baixar-box" id="baixarBox">
+        <img src="icone-192.png" alt="Ícone Norte Vision" />
+        <div class="txt"><strong>Baixe o painel no seu celular</strong><p>Instale como aplicativo: fica o ícone na tela inicial e abre direto aqui, sem procurar o site.</p></div>
+        <button class="btn btn-azul" id="btnBaixarPainel">⬇ Baixar o painel</button>
+      </div>
       <div id="revAuth">
         <div class="abas">
           <button class="aba ativa" id="abaLogin">Entrar</button>
@@ -168,6 +192,20 @@
     <p>Norte Vision é um reprodutor de mídia independente da Norte Coders. Não fornecemos conteúdo nem lista: a lista é do cliente ou do revendedor.</p>
     <p style="margin-top:8px"><a href="/">Norte Coders</a> • Santarém/PA</p>
   </footer>
+</div>
+<div class="modal-fundo" id="modalBaixar">
+  <div class="modal">
+    <h3>Baixar o painel do revendedor</h3>
+    <div id="passosAndroid">
+      <p><strong style="color:#7dd3fc">No Android (Chrome):</strong></p>
+      <ol><li>Toque no menu <strong>⋮</strong> do navegador (canto de cima).</li><li>Toque em <strong>Instalar aplicativo</strong> (ou “Adicionar à tela inicial”).</li><li>Confirme em <strong>Instalar</strong>. O ícone fica na tela inicial.</li></ol>
+    </div>
+    <div id="passosIphone">
+      <p><strong style="color:#7dd3fc">No iPhone (Safari):</strong></p>
+      <ol><li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta pra cima).</li><li>Toque em <strong>Adicionar à Tela de Início</strong>.</li><li>Toque em <strong>Adicionar</strong>. O ícone fica na tela inicial.</li></ol>
+    </div>
+    <button class="btn btn-azul" id="btnFecharModal" style="width:100%">Entendi</button>
+  </div>
 </div>
 <script>
 const API='https://rnmljmkcwhhxkdancdbh.supabase.co/functions/v1/norte-vision';
@@ -282,6 +320,30 @@ $('btnAtivar').onclick=async()=>{
   carregarClientes();
 };
 if(localStorage.getItem('vision_token'))abrirPainel();
+
+// Baixar o painel (PWA do revendedor)
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+let promptInstalar=null;
+const btnBaixar=$('btnBaixarPainel');
+function marcarInstalado(){btnBaixar.textContent='✓ Painel instalado';btnBaixar.disabled=true;btnBaixar.style.opacity='.75';}
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){marcarInstalado();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;});
+window.addEventListener('appinstalled',()=>{promptInstalar=null;marcarInstalado();});
+btnBaixar.onclick=async()=>{
+  if(btnBaixar.disabled)return;
+  if(promptInstalar){
+    promptInstalar.prompt();
+    const escolha=await promptInstalar.userChoice.catch(()=>null);
+    if(escolha&&escolha.outcome==='accepted'){promptInstalar=null;marcarInstalado();}
+    return;
+  }
+  const ehIphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('passosAndroid').style.display=ehIphone?'none':'block';
+  $('passosIphone').style.display=ehIphone?'block':'none';
+  $('modalBaixar').style.display='flex';
+};
+$('btnFecharModal').onclick=()=>{$('modalBaixar').style.display='none';};
+$('modalBaixar').onclick=e=>{if(e.target.id==='modalBaixar')$('modalBaixar').style.display='none';};
 </script>
 </body>
 </html>
