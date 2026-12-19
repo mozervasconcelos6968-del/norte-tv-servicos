@@ -14,7 +14,7 @@
       window.location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' })
         .then(function (reg) {
           reg.update().catch(function () {});
           document.addEventListener('visibilitychange', function () {

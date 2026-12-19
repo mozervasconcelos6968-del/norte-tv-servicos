@@ -165,9 +165,30 @@
     }
     return '';
   }
-  // Marca FIXA Norte Play: nome e logo não mudam por revenda/painel.
+  // Nome FIXO Norte Play; a LOGO pode ser a do revendedor do cliente
+  // (logo_url vinda do painel no login, aprovada pelo dono em
+  // 19/12/2026). Sem logo do revendedor — ou se ela falhar ao
+  // carregar — volta o icon.png padrão do Norte Play.
   function appName() { return 'Norte Play'; }
+  // Aceita só data URL png/jpeg (upload do painel) ou http/https
+  // (logo antiga por link). Qualquer outra coisa é descartada.
+  function validLogoUrl(v) {
+    if (typeof v !== 'string') return '';
+    var s = v.replace(/^\s+|\s+$/g, '');
+    if (/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s)) {
+      return s.length <= 800000 ? s : '';
+    }
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(s)) {
+      return s.length <= 4096 ? s : '';
+    }
+    return '';
+  }
   function logoHtml(cls) {
+    var logo = S.brand ? validLogoUrl(S.brand.logoUrl) : '';
+    if (logo) {
+      return '<img class="' + cls + '" src="' + esc(logo) + '" alt="Norte Play" ' +
+        'onerror="this.onerror=function(){this.style.display=\'none\'};this.src=\'icon.png\'">';
+    }
     return '<img class="' + cls + '" src="icon.png" alt="Norte Play" onerror="this.style.display=\'none\'">';
   }
 
@@ -436,10 +457,12 @@
       }
       if (res.status === 'not_found') {
         storeDel(CREDS_KEY);
+        storeDel(ACTIVATION_KEY); S.brand = null;
         throw new Error('Login não cadastrado — peça ao revendedor para cadastrar este login no painel.');
       }
       if (res.status === 'blocked') {
         storeDel(CREDS_KEY);
+        storeDel(ACTIVATION_KEY); S.brand = null;
         throw new Error('Acesso bloqueado — fale com o revendedor.');
       }
       var d = res.data || {};
@@ -448,11 +471,18 @@
       }
       // DNS resolvida pelo painel — guardada para o passo do Xtream.
       S._lastDns = window.NTVXtream.normalizeDns(d.dns);
-      S.brand = { login: u, appName: 'Norte Play' };
-      storeSet(ACTIVATION_KEY, JSON.stringify(S.brand));
-      resolveTheme();
+      // Logo do revendedor deste cliente (valor novo a cada entrada,
+      // sem prender versão velha). Fica pendente e só vira a marca
+      // da sessão depois que a senha autentica no Xtream — assim a
+      // logo de uma conta nunca aparece para outra.
+      S._pendingBrand = { login: u, appName: 'Norte Play', logoUrl: validLogoUrl(d.logo_url) };
       return window.NTVXtream.login(d.dns, u, p);
     }).then(function (data) {
+      S.brand = S._pendingBrand || { login: u, appName: 'Norte Play', logoUrl: '' };
+      S._pendingBrand = null;
+      // Persiste junto do brand: reabrir/offline mostra a última logo.
+      storeSet(ACTIVATION_KEY, JSON.stringify(S.brand));
+      resolveTheme();
       var c = { dns: S._lastDns, username: u, password: p };
       S.creds = c;
       S.userInfo = (data && data.user_info) || null;
@@ -472,6 +502,7 @@
         setScreen('profiles');
       }
     }).catch(function (e) {
+      S._pendingBrand = null;
       S.busy = false;
       if (!silent) S.error = (e && e.message) || 'Falha ao entrar';
       if (S.screen !== 'login') setScreen('login'); else render();
@@ -1161,7 +1192,7 @@
   function changePlaylist() {
     storeDel(CREDS_KEY);
     storeDel(ACTIVATION_KEY);
-    S.creds = null; S.userInfo = null; S.brand = null;
+    S.creds = null; S.userInfo = null; S.brand = null; S._pendingBrand = null;
     S.liveItems = []; S.liveCats = []; S.liveLoaded = false;
     S.liveAllLoaded = false; S.liveByCat = {}; S.liveError = ''; S.liveCatId = '';
     S.vodItems = []; S.vodCats = []; S.vodLoaded = false;
@@ -1251,7 +1282,7 @@
       err + busy +
       '<button class="btn" data-f data-fkey="login-submit" data-act="login-submit" style="width:100%">ENTRAR</button>' +
       '<p class="login-hint">Use o usuário e a senha fornecidos pelo seu provedor.<br>Não tem lista de reprodução? Contate seu revendedor.</p>' +
-      '<p class="login-hint">Norte Play — © 2026 Norte Coders<br>Versão ' + APP_VERSION + ' (v6)</p>' +
+      '<p class="login-hint">Norte Play — © 2026 Norte Coders<br>Versão ' + APP_VERSION + ' (v7)</p>' +
       '</div></div></div>';
   }
 
@@ -2668,7 +2699,14 @@
     S.favs = []; // favoritos carregam ao escolher o perfil
     var rawBrand = storeGet(ACTIVATION_KEY);
     if (rawBrand) {
-      try { S.brand = JSON.parse(rawBrand); } catch (e) { S.brand = null; }
+      try {
+        S.brand = JSON.parse(rawBrand);
+        if (!S.brand || typeof S.brand !== 'object') S.brand = null;
+        else {
+          S.brand.appName = 'Norte Play';
+          S.brand.logoUrl = validLogoUrl(S.brand.logoUrl);
+        }
+      } catch (e) { S.brand = null; }
     }
     resolveTheme();
     render();

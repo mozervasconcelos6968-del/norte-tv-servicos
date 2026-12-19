@@ -1,19 +1,19 @@
 // Service worker do Norte Play web: guarda só a casca do aplicativo
 // (página, estilos, scripts e ícones) para abrir rápido e instalável.
 // Login, listas e vídeo sempre vêm da rede, nada fica guardado aqui.
-var CACHE = 'norte-play-web-v6';
+var CACHE = 'norte-play-web-v7';
 var SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/style.css?v=6',
-  'css/mobile.css?v=6',
-  'js/config.js?v=6',
-  'js/xtream.js?v=6',
-  'js/supabase.js?v=6',
-  'js/hls.min.js?v=6',
-  'js/app.js?v=6',
-  'js/pwa.js?v=6',
+  'css/style.css?v=7',
+  'css/mobile.css?v=7',
+  'js/config.js?v=7',
+  'js/xtream.js?v=7',
+  'js/supabase.js?v=7',
+  'js/hls.min.js?v=7',
+  'js/app.js?v=7',
+  'js/pwa.js?v=7',
   'icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
