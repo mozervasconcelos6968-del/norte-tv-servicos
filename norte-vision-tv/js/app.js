@@ -1698,6 +1698,7 @@
       logoHtml('login-logo') +
       '<div class="login-brand">NORTE <span class="fut">VISION</span></div>' +
       '<div class="login-sub">Canais • Filmes • Séries</div>' +
+      '<div class="lista-aviso" role="note">Não vendemos lista de reprodução. Somos apenas o aplicativo reprodutor de mídia. A lista é do seu provedor/revendedor.</div>' +
       '<p class="mac-label">MAC desta TV</p>' +
       '<p class="mac-big">' + esc(S.mac || '...') + '</p>' +
       '<p class="mac-site-label">Para adicionar sua lista, acesse:</p>' +
@@ -1720,6 +1721,7 @@
       logoHtml('login-logo') +
       '<div class="login-brand">NORTE <span class="fut">VISION</span></div>' +
       '<div class="login-sub">Seu período terminou</div>' +
+      '<div class="lista-aviso" role="note">Não vendemos lista de reprodução. Somos apenas o aplicativo reprodutor de mídia. A lista é do seu provedor/revendedor.</div>' +
       '<p class="mac-label">MAC desta TV</p>' +
       '<p class="mac-big">' + esc(S.mac || '...') + '</p>' +
       '<p class="mac-status">Para continuar assistindo, compre o plano anual de <strong>' +

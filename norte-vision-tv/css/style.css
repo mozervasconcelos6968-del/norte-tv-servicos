@@ -532,3 +532,23 @@ html, body { background: #000000; }
 .menu-brand-name { font-size: 25px; white-space: nowrap; }
 .menu-logo { width: 52px; height: 52px; }
 .menu-item { white-space: nowrap; }
+
+/* Aviso bem visível: não vendemos lista (entrada/MAC e bloqueio) */
+.lista-aviso {
+  background: rgba(2, 132, 199, .24);
+  border: 3px solid #38bdf8;
+  border-radius: 14px;
+  box-shadow: 0 0 22px rgba(56, 189, 248, .55);
+  color: #e0f2fe;
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 1.35;
+  padding: 16px 22px;
+  margin: 0 0 18px;
+  text-align: center;
+}
+/* Compacta o cartão do MAC p/ o aviso caber sem cortar botões na TV */
+.mac-card { padding: 28px 48px; }
+.mac-card .login-logo { max-height: 120px; }
+.mac-card .login-sub { margin-bottom: 16px; }
+.mac-card .login-hint { margin-top: 14px; }
