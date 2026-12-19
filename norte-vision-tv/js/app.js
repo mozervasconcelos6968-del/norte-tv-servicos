@@ -1666,6 +1666,25 @@
       '</div></div>';
   }
 
+  // Dias/horas restantes do teste, vindos do servidor (expires_at/
+  // days_left pelo MAC): "faltam 5 dias", "falta 1 dia" ou
+  // "vence hoje (faltam 3 horas)".
+  function trialLeftText(v) {
+    var exp = v && v.expires_at ? Number(v.expires_at) : 0;
+    if (exp) {
+      var ms = exp - Date.now();
+      if (ms <= 0) return '';
+      if (ms < 24 * 3600 * 1000) {
+        var h = Math.max(1, Math.ceil(ms / 3600000));
+        return 'vence hoje (faltam ' + h + (h === 1 ? ' hora' : ' horas') + ')';
+      }
+    }
+    var d = v && v.days_left != null ? Number(v.days_left)
+      : exp ? Math.ceil((exp - Date.now()) / 86400000) : null;
+    if (d == null || !(d > 0)) return '';
+    return d === 1 ? 'falta 1 dia' : 'faltam ' + d + ' dias';
+  }
+
   function visionStatusLine() {
     var v = S.vision;
     if (!S.mac) return 'Buscando o MAC desta TV...';
@@ -1675,12 +1694,12 @@
     if (v.status === 'new') {
       return 'Você tem 7 dias grátis: eles começam quando você apertar em CONTINUAR.';
     }
-    if (v.status === 'demo') {
-      return 'Sem lista cadastrada: ao continuar, você entra na demonstração' +
-        (v.expires_at ? ' (teste até ' + fmtDateMs(v.expires_at) + ')' : '') + '.';
-    }
-    if (v.status === 'trial') {
-      return 'Teste grátis ativo' + (v.expires_at ? ' até ' + fmtDateMs(v.expires_at) : '') + '.';
+    if (v.status === 'demo' || v.status === 'trial') {
+      var left = trialLeftText(v);
+      var base = 'Teste grátis' + (left ? ': ' + left : ' ativo') +
+        (v.expires_at ? ' (até ' + fmtDateMs(v.expires_at) + ')' : '') + '.';
+      if (v.status === 'demo') base += ' Sem lista cadastrada: ao continuar, você entra na demonstração.';
+      return base;
     }
     if (v.status === 'active') {
       return 'Plano ativo' + (v.expires_at ? ' até ' + fmtDateMs(v.expires_at) : '') + '.';
