@@ -609,6 +609,7 @@
         expires_at: state.expires_at || null,
         days_left: state.days_left,
         has_list: !!state.has_list,
+        access_code: state.access_code || null,
         demo: !!demo,
         logo_url: state.logo_url || null,
         list: list || null,
@@ -1708,6 +1709,22 @@
     return '';
   }
 
+  // Código-chave (XXXX-XXXX) que o servidor entrega só a este
+  // aparelho: com MAC + código, o cliente gerencia a TV no site
+  // (trocar/apagar lista e renovar). Não compartilhar.
+  function accessCodeHtml() {
+    var v = S.vision || {};
+    if (v.access_code) {
+      return '<p class="mac-label">Código-chave</p>' +
+        '<p class="codigo-big">' + esc(v.access_code) + '</p>' +
+        '<p class="mac-site-label">Guarde e não compartilhe: com o MAC e este código você gerencia sua TV no site (trocar a lista e renovar).</p>';
+    }
+    if (v.access_code_locked) {
+      return '<p class="mac-site-label">Código-chave já gerado em outro aparelho. Fale com seu revendedor ou com a Norte Coders para resetar.</p>';
+    }
+    return '';
+  }
+
   function renderMac() {
     var err = S.error ? '<p class="error">' + esc(S.error) + '</p>' : '';
     var notice = S.notice ? '<div class="notice">' + esc(S.notice) + '</div>' : '';
@@ -1720,7 +1737,8 @@
       '<div class="lista-aviso" role="note">Não vendemos lista de reprodução. Somos apenas o aplicativo reprodutor de mídia. A lista é do seu provedor/revendedor.</div>' +
       '<p class="mac-label">MAC desta TV</p>' +
       '<p class="mac-big">' + esc(S.mac || '...') + '</p>' +
-      '<p class="mac-site-label">Para adicionar sua lista, acesse:</p>' +
+      accessCodeHtml() +
+      '<p class="mac-site-label">Para adicionar ou gerenciar sua lista, acesse:</p>' +
       '<p class="mac-site">' + esc(visionSite()) + '</p>' +
       '<p class="mac-status">' + esc(visionStatusLine()) + '</p>' +
       err + notice + busy +
@@ -1743,8 +1761,9 @@
       '<div class="lista-aviso" role="note">Não vendemos lista de reprodução. Somos apenas o aplicativo reprodutor de mídia. A lista é do seu provedor/revendedor.</div>' +
       '<p class="mac-label">MAC desta TV</p>' +
       '<p class="mac-big">' + esc(S.mac || '...') + '</p>' +
-      '<p class="mac-status">Para continuar assistindo, compre o plano anual de <strong>' +
-      esc(visionPrice()) + '</strong> no site abaixo, informando este MAC:</p>' +
+      accessCodeHtml() +
+      '<p class="mac-status">Para continuar assistindo, renove o plano anual de <strong>' +
+      esc(visionPrice()) + '</strong> no site abaixo, em Gerenciar minha TV com o MAC e o código-chave:</p>' +
       '<p class="mac-site">' + esc(visionSite()) + '</p>' +
       err + busy +
       '<button class="btn" data-f data-autofocus data-fkey="vision-continue" data-act="vision-continue" style="width:100%">JÁ PAGUEI — VERIFICAR</button>' +

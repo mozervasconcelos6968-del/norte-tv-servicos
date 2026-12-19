@@ -524,6 +524,7 @@ html, body { background: #000000; }
 .mac-card { width: 880px; text-align: center; }
 .mac-label { color: var(--muted); font-size: 24px; letter-spacing: 4px; text-transform: uppercase; margin: 10px 0 4px; }
 .mac-big { color: #fff; font-size: 64px; font-weight: bold; letter-spacing: 3px; margin: 0 0 18px; font-family: monospace; }
+.codigo-big { color: var(--gold); font-size: 56px; font-weight: bold; letter-spacing: 4px; margin: 0 0 14px; font-family: monospace; }
 .mac-site-label { color: var(--muted); font-size: 24px; margin: 0 0 4px; }
 .mac-site { color: var(--gold); font-size: 40px; font-weight: bold; margin: 0 0 18px; }
 .mac-status { color: var(--text); font-size: 26px; line-height: 1.45; margin: 0 0 22px; }

@@ -396,6 +396,7 @@ async function carregarAparelhos(){
             : '<button class="btn btn-perigo btn-pequeno" data-mac-acao="block" data-mac="'+esc(a.mac)+'">Bloquear</button>')
           +'<button class="btn btn-ghost btn-pequeno" data-mac-lista="'+esc(a.mac)+'">Cadastrar lista</button>'
           +'<button class="btn btn-ghost btn-pequeno" data-mac-apelido="'+esc(a.mac)+'">Apelido</button>'
+          +'<button class="btn btn-ghost btn-pequeno" data-mac-acao="reset_access_code" data-mac="'+esc(a.mac)+'">Resetar código-chave</button>'
           +'</div></div>';
       }).join('')
     : '<p class="dica">Nenhum aparelho encontrado. Cadastre o primeiro MAC acima.</p>';
@@ -409,6 +410,7 @@ function pedirConfirmMac(mac,op){
     activate_year:'Ativar/renovar a TV '+mac+' por 1 ano na mão, sem Pix?',
     start_trial:'Iniciar/reiniciar o teste de 7 dias da TV '+mac+' a partir de agora?',
     block:'Bloquear a TV '+mac+'? O aplicativo para de receber a lista até desbloquear.',
+    reset_access_code:'Resetar o código-chave da TV '+mac+'? Na próxima abertura do aplicativo aparece um código novo e o antigo para de funcionar no site.',
     unblock:'Desbloquear a TV '+mac+'?',
   };
   macPendente={mac,op};

@@ -31,6 +31,7 @@
 
   var MAC_CACHE_KEY = '@nortevision:mac';
   var DEVICE_ID_KEY = '@nortevision:device-id';
+  var DEVICE_SECRET_KEY = '@nortevision:device-secret';
 
   function storeGet(k) {
     try { return global.localStorage.getItem(k); } catch (e) { return null; }
@@ -170,6 +171,25 @@
     });
   }
 
+  // Segredo deste aparelho/instalação: prova ao servidor que quem
+  // pede é o próprio aplicativo desta TV. Só com ele o servidor
+  // entrega o código-chave (XXXX-XXXX) que aparece na tela e abre a
+  // área "Gerenciar minha TV" no site. Fica salvo no aparelho.
+  function deviceSecret() {
+    var saved = storeGet(DEVICE_SECRET_KEY);
+    if (saved && saved.length >= 32) return saved;
+    var hex = '';
+    try {
+      var bytes = new Uint8Array(32);
+      (global.crypto || window.crypto).getRandomValues(bytes);
+      for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+    } catch (e) {
+      for (var j = 0; j < 64; j++) hex += '0123456789abcdef'[Math.floor(Math.random() * 16)];
+    }
+    storeSet(DEVICE_SECRET_KEY, hex);
+    return hex;
+  }
+
   // ---------- Backend ----------
   function api(action, mac) {
     var c = global.NTV_CONFIG || {};
@@ -183,7 +203,7 @@
     var opts = {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ action: action, mac: mac })
+      body: JSON.stringify({ action: action, mac: mac, device_secret: deviceSecret() })
     };
     var ctrl = null, timer = null;
     if (typeof AbortController !== 'undefined') {

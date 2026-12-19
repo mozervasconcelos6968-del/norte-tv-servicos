@@ -83,7 +83,7 @@
   <section>
     <h2>Como funciona</h2>
     <div class="grade passos">
-      <div class="card"><h3>Abra o aplicativo na TV</h3><p>Ele mostra o MAC da sua TV e o endereço deste site. Aperte em continuar: seus 7 dias grátis começam ali.</p></div>
+      <div class="card"><h3>Abra o aplicativo na TV</h3><p>Ele mostra o MAC da sua TV, o <strong>código-chave</strong> e o endereço deste site. Aperte em continuar: seus 7 dias grátis começam ali.</p></div>
       <div class="card"><h3>Cadastre sua lista aqui</h3><p>Coloque o MAC e cole o link da sua lista — a gente separa servidor, usuário e senha sozinho. Ou preencha na mão.</p></div>
       <div class="card"><h3>Assista</h3><p>A lista fica guardada só para o seu MAC. Pagou o Pix de R$ 12,99, ativa 1 ano na hora.</p></div>
     </div>
@@ -123,6 +123,56 @@
         <p style="color:#7c8db5;margin-top:10px">Depois de pagar, a ativação é automática. Se demorar, toque em “Ver meu plano”.</p>
       </div>
       <div class="msg" id="msgPix"></div>
+    </div>
+  </section>
+
+
+  <section id="gerenciar">
+    <h2>Gerenciar minha TV</h2>
+    <div class="painel">
+      <p style="color:#c7d7f5">Entre com o <strong>MAC</strong> e o <strong>código-chave</strong> que aparecem na tela do aplicativo na TV. Lá dentro você vê seu plano, troca ou apaga a lista e renova o ano. Não compartilhe o código-chave com ninguém.</p>
+      <label for="gmac">MAC da TV</label>
+      <input id="gmac" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" />
+      <label for="gcode">Código-chave (aparece no aplicativo, embaixo do MAC)</label>
+      <input id="gcode" placeholder="Ex.: ABCD-2345" autocomplete="off" style="text-transform:uppercase" />
+      <button class="btn btn-azul" id="btnGerenciar">Entrar e gerenciar</button>
+      <div class="msg" id="msgGerenciar"></div>
+
+      <div id="gerenciarArea" class="oculto">
+        <div class="msg" id="gerenciarEstado" style="display:block"></div>
+
+        <h2 style="margin-top:30px">Trocar minha lista</h2>
+        <label for="gm3u">Cole o link da nova lista (M3U)</label>
+        <input id="gm3u" placeholder="http://servidor/get.php?username=...&password=..." autocomplete="off" />
+        <button class="btn btn-ghost" id="btnExtrairGerenciar">Extrair DNS, login e senha</button>
+        <div class="msg" id="msgExtrairGerenciar"></div>
+        <p style="color:#7c8db5;margin-top:8px">Confira abaixo o que foi tirado do link. Ou preencha na mão:</p>
+        <label for="gserver">Servidor (DNS)</label>
+        <input id="gserver" placeholder="Ex.: http://servidor.com:8080" autocomplete="off" />
+        <label for="gluser">Usuário da lista</label>
+        <input id="gluser" autocomplete="off" />
+        <label for="glpass">Senha da lista</label>
+        <input id="glpass" type="password" autocomplete="off" />
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-azul" id="btnTrocarLista">Salvar nova lista</button>
+          <button class="btn btn-ghost" id="btnApagarLista">Apagar minha lista</button>
+        </div>
+        <div class="msg" id="msgTrocarLista"></div>
+
+        <h2 style="margin-top:30px">Renovar 1 ano — R$ 12,99 no Pix</h2>
+        <p style="color:#c7d7f5">Pagou, ativa/renova na hora pelo MAC. Sem mensalidade.</p>
+        <label for="gcpf">Seu CPF ou CNPJ (o banco exige pra gerar o Pix)</label>
+        <input id="gcpf" inputmode="numeric" autocomplete="off" placeholder="Só números" />
+        <button class="btn btn-azul" id="btnPixGerenciar">Gerar Pix de R$ 12,99</button>
+        <div class="pixbox" id="gpixBox">
+          <img id="gpixQr" alt="QR Code Pix" />
+          <textarea id="gpixCopia" readonly></textarea>
+          <button class="btn btn-ghost" id="btnCopiarGerenciar">Copiar código Pix</button>
+          <p style="color:#7c8db5;margin-top:10px">Depois de pagar, a ativação é automática.</p>
+        </div>
+        <div class="msg" id="msgPixGerenciar"></div>
+        <button class="btn btn-ghost" id="btnSairGerenciar">Sair do gerenciar</button>
+      </div>
     </div>
   </section>
 
@@ -267,7 +317,7 @@ function aplicarLogoCliente(url){
 }
 // MAC formatado ao digitar (AA:BB:...) p/ comparar com a tela da TV
 // dígito por dígito — um dígito trocado salva a lista na TV errada.
-document.querySelectorAll('#mac,#cmac').forEach(inp=>{
+document.querySelectorAll('#mac,#cmac,#gmac').forEach(inp=>{
   inp.addEventListener('input',()=>{
     const h=inp.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase().slice(0,12);
     inp.value=h.match(/.{1,2}/g)?.join(':')||'';
@@ -366,6 +416,93 @@ async function gerarPix(kind){
 $('btnPix').onclick=()=>gerarPix('mac');
 $('btnCopiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pixCopia').value);mostra('msgPix','Código Pix copiado.');};
 $('btnCopiarRev').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pixCopiaRev').value);mostra('msgRevPainel','Código Pix copiado.');};
+
+// Gerenciar minha TV: MAC + código-chave da tela do aplicativo.
+let gerenciarTimer=null;
+function gerenciarCred(){
+  try{return JSON.parse(sessionStorage.getItem('vision_manage')||'null');}catch(e){return null;}
+}
+function mostrarGerenciar(j){
+  aplicarLogoCliente(j.logo_url);
+  let t=textoStatus(j);
+  t+='\nLista atual: '+(j.list_info?('servidor '+j.list_info.server+(j.list_info.username?' • usuário '+j.list_info.username:'')):'nenhuma lista cadastrada');
+  $('gerenciarEstado').textContent=t;
+  $('gerenciarArea').classList.remove('oculto');
+}
+async function entrarGerenciar(mac,code){
+  const {j}=await api({action:'manage_status',mac,access_code:code});
+  if(!j.ok){mostra('msgGerenciar',j.error||'Não consegui entrar. Confira o MAC e o código-chave.',true);return false;}
+  sessionStorage.setItem('vision_manage',JSON.stringify({mac:j.mac,code}));
+  $('gmac').value=j.mac;
+  mostra('msgGerenciar','Você entrou! Sua TV está aqui embaixo.');
+  mostrarGerenciar(j);
+  return true;
+}
+$('gcode').addEventListener('input',()=>{
+  const h=$('gcode').value.replace(/[^0-9a-zA-Z]/g,'').toUpperCase().slice(0,8);
+  $('gcode').value=h.length>4?h.slice(0,4)+'-'+h.slice(4):h;
+});
+$('btnGerenciar').onclick=()=>entrarGerenciar($('gmac').value,$('gcode').value);
+ligarExtrair('gm3u','btnExtrairGerenciar','msgExtrairGerenciar','gserver','gluser','glpass');
+$('btnTrocarLista').onclick=async()=>{
+  const cred=gerenciarCred();if(!cred)return mostra('msgTrocarLista','Entre de novo com MAC e código-chave.',true);
+  const body={action:'manage_save_list',mac:cred.mac,access_code:cred.code};
+  if($('gserver').value.trim()&&$('gluser').value.trim()){body.server=$('gserver').value;body.username=$('gluser').value;body.password=$('glpass').value;}
+  else if($('gm3u').value.trim())body.m3u_url=$('gm3u').value.trim();
+  else{body.server=$('gserver').value;body.username=$('gluser').value;body.password=$('glpass').value;}
+  const {j}=await api(body);
+  if(!j.ok)return mostra('msgTrocarLista',j.error||'Não consegui trocar a lista.',true);
+  mostrarGerenciar(j);
+  mostra('msgTrocarLista',j.message||'Lista trocada!');
+};
+$('btnApagarLista').onclick=async()=>{
+  const cred=gerenciarCred();if(!cred)return mostra('msgTrocarLista','Entre de novo com MAC e código-chave.',true);
+  if(!confirm('Apagar a lista desta TV? Sem lista, o aplicativo abre na demonstração.'))return;
+  const {j}=await api({action:'manage_delete_list',mac:cred.mac,access_code:cred.code});
+  if(!j.ok)return mostra('msgTrocarLista',j.error||'Não consegui apagar a lista.',true);
+  $('gm3u').value='';$('gserver').value='';$('gluser').value='';$('glpass').value='';
+  mostrarGerenciar(j);
+  mostra('msgTrocarLista',j.message||'Lista apagada.');
+};
+$('btnPixGerenciar').onclick=async()=>{
+  const cred=gerenciarCred();if(!cred)return mostra('msgPixGerenciar','Entre de novo com MAC e código-chave.',true);
+  const cpf=$('gcpf').value.replace(/\D/g,'');
+  if(cpf.length!==11&&cpf.length!==14)return mostra('msgPixGerenciar','Preencha seu CPF ou CNPJ (só números) pra gerar o Pix — o banco exige.',true);
+  localStorage.setItem('vision_cpf',cpf);
+  const {j}=await api({action:'manage_create_pix',mac:cred.mac,access_code:cred.code,cpf_cnpj:cpf});
+  if(!j.ok){
+    const bruto=j.message||j.error||'Pix indisponível agora.';
+    return mostra('msgPixGerenciar',bruto.includes('99208-4808')||bruto.includes('CPF')?bruto:bruto+'\nChame no WhatsApp 93 99208-4808 que ativamos para você.',true);
+  }
+  if(j.pix_qr_image){$('gpixQr').src='data:image/png;base64,'+j.pix_qr_image;$('gpixQr').style.display='';}
+  else $('gpixQr').style.display='none';
+  $('gpixCopia').value=j.pix_copia_cola||'';
+  $('gpixBox').style.display='block';
+  mostra('msgPixGerenciar','Pix gerado. Pague e a renovação é automática.');
+  clearInterval(gerenciarTimer);
+  gerenciarTimer=setInterval(async()=>{
+    const r=await api({action:'check_pix',mac:cred.mac,payment_id:j.payment_id});
+    if(r.j.paid){
+      clearInterval(gerenciarTimer);
+      mostra('msgPixGerenciar','Pagamento confirmado! Plano renovado por 1 ano.');
+      entrarGerenciar(cred.mac,cred.code);
+    }
+  },5000);
+};
+$('btnCopiarGerenciar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('gpixCopia').value);mostra('msgPixGerenciar','Código Pix copiado.');};
+$('btnSairGerenciar').onclick=()=>{
+  sessionStorage.removeItem('vision_manage');
+  clearInterval(gerenciarTimer);
+  $('gerenciarArea').classList.add('oculto');
+  $('gcode').value='';
+  mostra('msgGerenciar','Você saiu do gerenciar. O código-chave continua o mesmo na tela da TV.');
+};
+(function(){
+  const c=localStorage.getItem('vision_cpf')||'';
+  if(c)$('gcpf').value=c;
+  const cred=gerenciarCred();
+  if(cred&&cred.mac&&cred.code){$('gmac').value=cred.mac;$('gcode').value=cred.code;entrarGerenciar(cred.mac,cred.code);}
+})();
 
 // Revendedor
 let modoCadastro=false;
