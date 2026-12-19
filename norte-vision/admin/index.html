@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Painel do dono — Norte Vision</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#020617;color:#eaf2ff;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 18px 56px}
+  header{text-align:center;padding:22px 0 4px}
+  .marca{font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;color:#7dd3fc}
+  h1{font-size:2rem;line-height:1.15;margin:8px 0;color:#38bdf8;text-shadow:0 0 26px rgba(56,189,248,.55)}
+  .sub{color:#c7d7f5}
+  section{margin-top:26px}
+  h2{font-size:1.25rem;margin-bottom:10px;color:#fff}
+  .painel{background:#0a1128;border:1px solid #0ea5e9;border-radius:18px;padding:22px;box-shadow:0 0 30px rgba(14,165,233,.18)}
+  .card{background:#0a1128;border:1px solid #1e3a5f;border-radius:16px;padding:18px;margin-top:14px}
+  label{display:block;font-weight:600;margin:14px 0 6px;color:#bae6fd}
+  input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #1e3a5f;background:#020617;color:#fff;font-size:1rem}
+  input:focus,select:focus{outline:2px solid #0ea5e9}
+  .btn{display:inline-block;padding:14px 22px;border-radius:14px;font-weight:700;font-size:1rem;border:0;cursor:pointer;text-decoration:none;margin-top:16px}
+  .btn-azul{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;box-shadow:0 0 18px rgba(37,99,235,.45)}
+  .btn-ghost{background:transparent;border:1px solid #1e3a5f;color:#bae6fd}
+  .btn-perigo{background:transparent;border:1px solid #7f1d1d;color:#fca5a5}
+  .btn[disabled]{opacity:.55}
+  .linha{display:flex;gap:10px;flex-wrap:wrap}
+  .msg{margin-top:16px;padding:14px;border-radius:12px;background:#082f49;color:#e0f2fe;display:none;white-space:pre-line}
+  .msg.erro{background:#450a0a;color:#fecaca}
+  .msg.ok{background:#052e16;color:#bbf7d0}
+  .status{font-size:1.3rem;font-weight:800;padding:16px;border-radius:14px;text-align:center}
+  .status.ligado{background:#052e16;border:1px solid #16a34a;color:#4ade80}
+  .status.desligado{background:#450a0a;border:1px solid #b91c1c;color:#fca5a5}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+  .numero{background:#020617;border:1px solid #1e3a5f;border-radius:14px;padding:16px;text-align:center}
+  .numero b{display:block;font-size:1.8rem;color:#38bdf8}
+  .numero span{color:#c7d7f5;font-size:.92rem}
+  .dica{color:#7c8db5;margin-top:8px;font-size:.95rem}
+  ol{margin:8px 0 0 20px;color:#c7d7f5}
+  li{margin-top:6px}
+  .item{padding:10px 0;border-bottom:1px solid #1e3a5f;color:#c7d7f5}
+  .item:last-child{border-bottom:0}
+  .oculto{display:none!important}
+  footer{text-align:center;color:#7c8db5;margin-top:36px;font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="marca">Norte Coders</p>
+    <h1>Painel do dono</h1>
+    <p class="sub">Norte Vision — chave do Asaas e números do aplicativo. Só você entra aqui.</p>
+  </header>
+
+  <section id="telaCarregando">
+    <div class="painel"><p class="sub">Carregando…</p></div>
+  </section>
+
+  <!-- Primeiro acesso: criar a senha de dono -->
+  <section id="telaPrimeiro" class="oculto">
+    <div class="painel">
+      <h2>Primeiro acesso</h2>
+      <p class="sub">Crie a sua senha de dono. É ela que abre este painel. Guarde bem e não passe para ninguém.</p>
+      <label for="novaSenha">Crie sua senha (pelo menos 6 caracteres)</label>
+      <input id="novaSenha" type="password" autocomplete="new-password" />
+      <label for="novaSenha2">Repita a senha</label>
+      <input id="novaSenha2" type="password" autocomplete="new-password" />
+      <button class="btn btn-azul" id="btnCriarSenha" style="width:100%">Criar senha e entrar</button>
+      <div class="msg" id="msgPrimeiro"></div>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section id="telaLogin" class="oculto">
+    <div class="painel">
+      <h2>Entrar</h2>
+      <label for="senha">Senha de dono</label>
+      <input id="senha" type="password" autocomplete="current-password" />
+      <button class="btn btn-azul" id="btnEntrar" style="width:100%">Entrar</button>
+      <div class="msg" id="msgLogin"></div>
+    </div>
+  </section>
+
+  <!-- Painel -->
+  <div id="telaPainel" class="oculto">
+    <section>
+      <div class="status desligado" id="statusPix">Pix desligado</div>
+      <p class="dica" id="statusDetalhe" style="text-align:center"></p>
+    </section>
+
+    <section class="painel">
+      <h2>Chave do Asaas (Pix automático)</h2>
+      <p class="sub">Cole aqui a chave de API da sua conta Asaas. Ela fica guardada só no servidor, escondida — nem aqui no painel ela aparece inteira depois de salva.</p>
+      <ol>
+        <li>Entre na sua conta do <strong>Asaas</strong>.</li>
+        <li>Abra <strong>Integrações</strong> e gere/copie a <strong>chave de API de produção</strong>.</li>
+        <li>Volte aqui, cole no campo abaixo e toque em <strong>Salvar chave</strong>.</li>
+        <li>Toque em <strong>Testar chave</strong> para confirmar. Não cobra ninguém.</li>
+      </ol>
+      <label for="chave">Chave de API do Asaas</label>
+      <input id="chave" type="password" autocomplete="off" placeholder="Cole a chave aqui" />
+      <label for="ambiente">Tipo da chave</label>
+      <select id="ambiente">
+        <option value="production" selected>Produção (dinheiro de verdade)</option>
+        <option value="sandbox">Teste (sandbox)</option>
+      </select>
+      <div class="linha">
+        <button class="btn btn-azul" id="btnSalvarChave">Salvar chave</button>
+        <button class="btn btn-ghost" id="btnTestarChave">Testar chave</button>
+        <button class="btn btn-perigo oculto" id="btnRemoverChave">Remover chave</button>
+      </div>
+      <div class="msg" id="msgChave"></div>
+    </section>
+
+    <section class="card">
+      <h2>Aviso de pagamento (webhook)</h2>
+      <p class="sub">Para o aplicativo ativar na hora que o cliente pagar, cadastre este endereço no Asaas, em <strong>Integrações → Webhooks → Novo webhook</strong>, marcando os eventos de cobrança recebida/confirmada. No campo de token de autenticação, cole o token abaixo.</p>
+      <label for="webhookUrl">Endereço do webhook</label>
+      <input id="webhookUrl" readonly />
+      <button class="btn btn-ghost" id="btnCopiarWebhook">Copiar endereço</button>
+      <label for="webhookToken">Token de autenticação</label>
+      <input id="webhookToken" type="password" readonly />
+      <div class="linha">
+        <button class="btn btn-ghost" id="btnVerToken">Mostrar token</button>
+        <button class="btn btn-ghost" id="btnCopiarToken">Copiar token</button>
+      </div>
+      <div class="msg" id="msgWebhook"></div>
+    </section>
+
+    <section>
+      <h2>Números do Norte Vision</h2>
+      <div class="grade">
+        <div class="numero"><b id="nMacs">–</b><span>aparelhos (MACs)</span></div>
+        <div class="numero"><b id="nAtivos">–</b><span>planos ativos</span></div>
+        <div class="numero"><b id="nTeste">–</b><span>em teste grátis</span></div>
+        <div class="numero"><b id="nRev">–</b><span>revendedores</span></div>
+      </div>
+      <div class="card">
+        <h2>Últimas ativações pagas</h2>
+        <div id="ultimas"><p class="dica">Nenhuma ainda.</p></div>
+      </div>
+      <div class="card">
+        <h2>Últimas ativações de revendedor</h2>
+        <div id="ultimasRev"><p class="dica">Nenhuma ainda.</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Trocar a senha de dono</h2>
+      <label for="senhaAtual">Senha atual</label>
+      <input id="senhaAtual" type="password" autocomplete="current-password" />
+      <label for="senhaNova">Nova senha (pelo menos 6 caracteres)</label>
+      <input id="senhaNova" type="password" autocomplete="new-password" />
+      <button class="btn btn-ghost" id="btnTrocarSenha">Trocar senha</button>
+      <div class="msg" id="msgSenha"></div>
+    </section>
+
+    <section>
+      <button class="btn btn-ghost" id="btnSair" style="width:100%">Sair do painel</button>
+    </section>
+  </div>
+
+  <footer>Norte Vision • Norte Coders • Santarém/PA</footer>
+</div>
+
+<script>
+const API='https://rnmljmkcwhhxkdancdbh.supabase.co/functions/v1/norte-vision';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJubWxqbWtjd2hoeGtkYW5jZGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjI3NjQsImV4cCI6MjExMjY5ODc2NH0.b527ri2IZY8OKBUV7S4zevaN--cH7G41Dc9etcneqh0';
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('vision_admin_token')||'';
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  return {status:r.status,j};
+}
+function mostra(id,texto,tipo){const e=$(id);e.textContent=texto;e.className='msg'+(tipo?' '+tipo:'');e.style.display='block';}
+function tela(id){
+  ['telaCarregando','telaPrimeiro','telaLogin','telaPainel'].forEach(t=>$(t).classList.toggle('oculto',t!==id));
+}
+function dataBR(iso){return iso?new Date(iso).toLocaleString('pt-BR'):'—';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function carregarPainel(){
+  const {status,j}=await api({action:'admin_overview',token});
+  if(status===401||!j.ok){token='';sessionStorage.removeItem('vision_admin_token');tela('telaLogin');return;}
+  tela('telaPainel');
+  const st=$('statusPix');
+  if(j.pix_ligado){
+    st.textContent='Pix ligado';
+    st.className='status ligado';
+    $('statusDetalhe').textContent=j.chave_origem==='admin'
+      ? 'Chave salva neste painel, final ••••'+(j.chave_final||'')+' • '+(j.asaas_env==='sandbox'?'ambiente de teste':'produção')+' • salva em '+dataBR(j.chave_salva_em)
+      : 'Chave configurada direto no servidor.';
+    $('btnRemoverChave').classList.toggle('oculto',j.chave_origem!=='admin');
+  }else{
+    st.textContent='Pix desligado';
+    st.className='status desligado';
+    $('statusDetalhe').textContent='Sem chave do Asaas, o cliente vê "Pix em preparação" e chama no WhatsApp.';
+    $('btnRemoverChave').classList.add('oculto');
+  }
+  $('webhookUrl').value=j.webhook_url||'';
+  $('webhookToken').value=j.webhook_token||'';
+  $('nMacs').textContent=j.numeros.macs_total;
+  $('nAtivos').textContent=j.numeros.macs_ativos;
+  $('nTeste').textContent=j.numeros.macs_em_teste;
+  $('nRev').textContent=j.numeros.revendedores;
+  $('ultimas').innerHTML=j.ultimas_ativacoes.length
+    ? j.ultimas_ativacoes.map(a=>'<div class="item">'+esc(a.tipo)+(a.mac?' • MAC '+esc(a.mac):'')+' • R$ '+Number(a.valor).toFixed(2).replace('.',',')+'<br>'+dataBR(a.quando)+'</div>').join('')
+    : '<p class="dica">Nenhuma ainda.</p>';
+  $('ultimasRev').innerHTML=j.ultimas_ativacoes_revendedor.length
+    ? j.ultimas_ativacoes_revendedor.map(a=>'<div class="item">MAC '+esc(a.mac)+'<br>'+dataBR(a.quando)+'</div>').join('')
+    : '<p class="dica">Nenhuma ainda.</p>';
+}
+
+async function inicio(){
+  if(token){await carregarPainel();if(!$('telaPainel').classList.contains('oculto'))return;}
+  const {j}=await api({action:'admin_status'});
+  tela(j.setup?'telaLogin':'telaPrimeiro');
+}
+
+$('btnCriarSenha').onclick=async()=>{
+  const a=$('novaSenha').value,b=$('novaSenha2').value;
+  if(a.length<6)return mostra('msgPrimeiro','Crie uma senha com pelo menos 6 caracteres.','erro');
+  if(a!==b)return mostra('msgPrimeiro','As duas senhas não são iguais. Confira e tente de novo.','erro');
+  $('btnCriarSenha').disabled=true;
+  const {j}=await api({action:'admin_setup',password:a});
+  $('btnCriarSenha').disabled=false;
+  if(!j.ok)return mostra('msgPrimeiro',j.error||'Não consegui criar a senha agora.','erro');
+  token=j.token;sessionStorage.setItem('vision_admin_token',token);
+  $('novaSenha').value='';$('novaSenha2').value='';
+  await carregarPainel();
+};
+$('btnEntrar').onclick=async()=>{
+  $('btnEntrar').disabled=true;
+  const {j}=await api({action:'admin_login',password:$('senha').value});
+  $('btnEntrar').disabled=false;
+  if(!j.ok)return mostra('msgLogin',j.error||'Não consegui entrar agora.','erro');
+  token=j.token;sessionStorage.setItem('vision_admin_token',token);
+  $('senha').value='';
+  await carregarPainel();
+};
+$('senha').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEntrar').click();});
+
+$('btnSalvarChave').onclick=async()=>{
+  const chave=$('chave').value.trim();
+  if(chave.length<10)return mostra('msgChave','Cole a chave de API completa do Asaas.','erro');
+  $('btnSalvarChave').disabled=true;
+  const {j}=await api({action:'admin_save_key',token,api_key:chave,env:$('ambiente').value});
+  $('btnSalvarChave').disabled=false;
+  if(!j.ok)return mostra('msgChave',j.error||'Não consegui salvar agora.','erro');
+  $('chave').value='';
+  mostra('msgChave',j.message+' Final da chave: ••••'+j.chave_final,'ok');
+  await carregarPainel();
+};
+$('btnTestarChave').onclick=async()=>{
+  $('btnTestarChave').disabled=true;
+  mostra('msgChave','Testando no Asaas, sem cobrar ninguém…');
+  const body={action:'admin_test_key',token};
+  const chave=$('chave').value.trim();
+  if(chave){body.api_key=chave;body.env=$('ambiente').value;}
+  const {j}=await api(body);
+  $('btnTestarChave').disabled=false;
+  if(!j.ok)return mostra('msgChave',j.error||'Não consegui testar agora.','erro');
+  mostra('msgChave',j.message,j.valida?'ok':'erro');
+};
+let confirmarRemover=false;
+$('btnRemoverChave').onclick=async()=>{
+  if(!confirmarRemover){
+    confirmarRemover=true;
+    $('btnRemoverChave').textContent='Tem certeza? Toque de novo para remover';
+    setTimeout(()=>{confirmarRemover=false;$('btnRemoverChave').textContent='Remover chave';},6000);
+    return;
+  }
+  confirmarRemover=false;
+  $('btnRemoverChave').textContent='Remover chave';
+  const {j}=await api({action:'admin_remove_key',token});
+  if(!j.ok)return mostra('msgChave',j.error||'Não consegui remover agora.','erro');
+  mostra('msgChave',j.message,'ok');
+  await carregarPainel();
+};
+
+async function copiar(id,msgId){
+  const e=$(id);
+  try{await navigator.clipboard.writeText(e.value);mostra(msgId,'Copiado. Agora cole lá no Asaas.','ok');}
+  catch(_){e.type='text';e.select();mostra(msgId,'Selecionei o texto: segure e toque em Copiar.');}
+}
+$('btnCopiarWebhook').onclick=()=>copiar('webhookUrl','msgWebhook');
+$('btnCopiarToken').onclick=()=>copiar('webhookToken','msgWebhook');
+$('btnVerToken').onclick=()=>{
+  const e=$('webhookToken');
+  e.type=e.type==='password'?'text':'password';
+  $('btnVerToken').textContent=e.type==='password'?'Mostrar token':'Esconder token';
+};
+
+$('btnTrocarSenha').onclick=async()=>{
+  const {j}=await api({action:'admin_change_password',token,current_password:$('senhaAtual').value,new_password:$('senhaNova').value});
+  if(!j.ok)return mostra('msgSenha',j.error||'Não consegui trocar agora.','erro');
+  $('senhaAtual').value='';$('senhaNova').value='';
+  mostra('msgSenha',j.message,'ok');
+};
+$('btnSair').onclick=async()=>{
+  await api({action:'admin_logout',token});
+  token='';sessionStorage.removeItem('vision_admin_token');
+  tela('telaLogin');
+};
+
+inicio();
+</script>
+</body>
+</html>
