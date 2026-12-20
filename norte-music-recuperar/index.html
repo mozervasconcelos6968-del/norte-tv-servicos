@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norte Music IA — Nova senha</title>
+<style>body{font-family:system-ui,sans-serif;background:#0B0B10;color:#fff;margin:0;padding:24px}main{max-width:420px;margin:40px auto;background:#17171F;border:1px solid #2A2A36;border-radius:16px;padding:24px}h1{font-size:22px}label{display:block;margin:16px 0 6px;color:#ccc}input{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #2A2A36;background:#1F1F2A;color:#fff;font-size:16px}button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:10px;background:#E8B33D;color:#111;font-weight:700;font-size:16px}#msg{margin-top:16px;line-height:1.5}</style></head>
+<body><main><h1>🎵 Norte Music IA</h1><p>Crie sua nova senha para entrar no aplicativo.</p>
+<label for="p1">Nova senha</label><input id="p1" type="password" autocomplete="new-password" minlength="6">
+<label for="p2">Repita a nova senha</label><input id="p2" type="password" autocomplete="new-password" minlength="6">
+<button id="btn">Salvar nova senha</button><div id="msg"></div></main>
+<script>
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJubWxqbWtjd2hoeGtkYW5jZGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjI3NjQsImV4cCI6MjExMjY5ODc2NH0.b527ri2IZY8OKBUV7S4zevaN--cH7G41Dc9etcneqh0';
+const params=new URLSearchParams(location.hash.slice(1));
+const token=params.get('access_token');
+const msg=document.getElementById('msg');
+if(!token){msg.textContent='Este link está incompleto ou venceu. Peça um novo e-mail de recuperação.';document.getElementById('btn').disabled=true;}
+document.getElementById('btn').onclick=async()=>{
+ const p1=document.getElementById('p1').value,p2=document.getElementById('p2').value;
+ if(p1.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+ if(p1!==p2){msg.textContent='As senhas não são iguais. Confira e tente de novo.';return;}
+ msg.textContent='Salvando...';
+ try{
+  const r=await fetch('https://rnmljmkcwhhxkdancdbh.supabase.co/auth/v1/user',{method:'PUT',headers:{apikey:ANON,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:p1})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){msg.textContent='✅ Senha trocada! Agora abra o aplicativo Norte Music IA e entre com seu e-mail e a nova senha.';history.replaceState(null,'',location.pathname);}
+  else{msg.textContent='Não deu: '+(j.msg||j.message||j.error_description||'link vencido. Peça um novo e-mail de recuperação.');}
+ }catch(e){msg.textContent='Não deu. Confira sua internet e tente de novo.';}
+};
+</script></body></html>
