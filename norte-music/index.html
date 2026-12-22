@@ -79,6 +79,8 @@ nav button.on{color:var(--cyan)}nav .ic{font-size:21px}
 .wave{display:flex;align-items:center;justify-content:center;gap:3px;height:110px;margin:18px 0}.wave i{width:3px;background:#fff;border-radius:2px}
 label.lab{display:block;font-weight:800;margin:16px 0 8px}
 .switchRow{display:flex;align-items:center;background:var(--card);border-radius:16px;padding:14px;margin-top:16px}
+.spin{width:46px;height:46px;margin:14px auto;border-radius:50%;border:5px solid var(--card2);border-top-color:var(--cyan);animation:spin 0.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+button:disabled{opacity:.55;cursor:default}
 </style></head><body>
 <div class="appBanner" id="appBanner" style="display:none"><div class="appBannerIn"><img src="icone-192.png" alt=""><div class="appBannerTx"><b>Instale o Norte Music na tela inicial</b><span>Fica o ícone no celular e abre direto como aplicativo, com a mesma conta e créditos. Ou continue usando aqui na web.</span></div><button class="appDl" id="btnInstalar" type="button">Instalar</button><button class="appClose" aria-label="Fechar aviso" onclick="fecharAvisoInstalar()">×</button></div></div>
 <div class="modal" id="installModal"><div class="mbox"><div class="row between"><h1 style="font-size:22px">Adicionar à tela inicial</h1><button class="mini" onclick="document.getElementById('installModal').style.display='none'">✕ Fechar</button></div><div id="installSteps"></div><button class="big" onclick="document.getElementById('installModal').style.display='none'">Entendi</button></div></div>
@@ -104,7 +106,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>(
 const demo=()=>!token;
 function precisaLogin(){aviso('Entre primeiro','Entre com sua conta Google pra usar o Norte Music. Suas músicas, vozes e créditos ficam na sua conta.',[{t:'Entrar com Google',fn:()=>{tab='config';render()}},{t:'Agora não',cancel:1}]);return true}
 function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
-function fechar(){$('#modal').style.display='none';$('#sheetModal').style.display='none'}
+function fechar(){document.querySelectorAll('#mbox video').forEach(v=>{try{v.pause()}catch(e){}});$('#modal').style.display='none';$('#sheetModal').style.display='none'}
 function aviso(t,m,btns){modal('<h1 style="text-align:center;font-size:22px">'+esc(t)+'</h1><p class="note" style="text-align:center;font-size:15px">'+esc(m)+'</p>'+(btns||[{t:'Entendi'}]).map((b,i)=>'<button class="'+(b.cancel?'ghost':'big')+'" onclick="avisoBtn('+i+')">'+esc(b.t)+'</button>').join(''));window._btns=btns||[]}
 function avisoBtn(i){const b=(window._btns||[])[i];fechar();if(b&&b.fn)b.fn()}
 function confirmDel(t,m,fn){aviso(t,m,[{t:'Cancelar',cancel:1},{t:'Excluir',fn}])}
@@ -220,7 +222,7 @@ function configHtml(){let h='<h1>Conta e planos</h1><p class="note" style="color
  +'<button class="ghost" onclick="window.open(\'https://nortecoders.com.br/norte-music-termos/\')">▤ Termos de Uso</button><button class="ghost" onclick="window.open(\'https://nortecoders.com.br/norte-music-privacidade/\')">🛡 Política de Privacidade</button>'
  +'<p class="note" style="text-align:center;margin-top:26px">Versão web · Norte Coders</p>';
  return h}
-function sair(){token='';email='';credits=null;isOwner=false;testeUsado=false;systemCredits=null;songs=[];voices=[];voiceId='';useVoice=false;playlists=[];songProfiles={};liked=[];favVoices=[];now=null;playing=null;jobs=[];localStorage.clear();render()}
+function sair(){token='';email='';credits=null;isOwner=false;testeUsado=false;systemCredits=null;songs=[];voices=[];voiceId='';useVoice=false;playlists=[];songProfiles={};liked=[];favVoices=[];now=null;playing=null;jobs=[];playSeq++;try{$('#audio').pause();$('#audio').removeAttribute('src')}catch(e){}localStorage.clear();render()}
 function entrarGoogle(){if(!document.getElementById('termos').checked)return aviso('Termos de Uso','Para entrar, marque que você leu e aceita os Termos de Uso e a Política de Privacidade.');
  location.href=new URL(BACKEND).origin+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)}
 async function comprar(plan){if(demo())return precisaLogin();
@@ -228,15 +230,25 @@ async function comprar(plan){if(demo())return precisaLogin();
  const cpf=document.getElementById('cpf').value.replace(/\D/g,'');if(cpf.length!==11&&cpf.length!==14)return aviso('CPF ou CNPJ','Digite seu CPF ou CNPJ pra gerar o Pix.');
  try{const j=await api({action:'create_pix',plan,cpf_cnpj:cpf});document.getElementById('pix').innerHTML='<div class="card" style="text-align:center"><div class="songT">Pague o Pix de R$ '+esc(j.amount)+'</div>'+(j.qr_image?'<img style="width:220px;margin:12px auto;border-radius:12px;display:block" src="data:image/png;base64,'+j.qr_image+'">':'')+'<p class="note" style="word-break:break-all">'+esc(j.qr_copy||'')+'</p><p class="note">Copie o código e pague no seu banco. Assim que pagar, os créditos caem sozinhos aqui.</p></div>';
  const iv=setInterval(async()=>{try{const v=await api({action:'verify_pix',payment_id:j.payment_id});if(v.paid){clearInterval(iv);aviso('Pagamento confirmado!','Seus créditos já caíram na conta.');refreshMe()}}catch(e){}},5000)}catch(e){aviso('Não deu',e.message)}}
-// Player e fila
+// Player unico e fila: trocar de musica para a anterior na hora, sem sobrepor nem dar erro
+let playSeq=0;
+function pararAudio(){playSeq++;const a=$('#audio');try{a.pause()}catch(e){}document.querySelectorAll('#mbox video').forEach(v=>{try{v.pause()}catch(e){}});return a}
 function playSong(id){const s=songs.find(x=>x.id===id);if(!s)return;if(!s.url){return aviso('Sem áudio','Esta música ainda não tem áudio pra tocar.')}
- const a=$('#audio');if(playing===id){a.pause();playing=null}else{a.src=s.url;a.play();playing=id;now=s}renderPlayer();render()}
+ const a=$('#audio');
+ if(playing===id){pararAudio();playing=null;renderPlayer();render();return}
+ const seq=++playSeq;
+ document.querySelectorAll('#mbox video').forEach(v=>{try{v.pause()}catch(e){}});
+ try{a.pause()}catch(e){}
+ if(!(now&&now.id===id&&a.src&&!a.ended)){try{a.removeAttribute('src');a.load()}catch(e){}a.src=s.url}
+ now=s;playing=id;renderPlayer();render();
+ const pr=a.play();
+ if(pr&&pr.catch)pr.catch(e=>{if(seq!==playSeq)return;if(e&&e.name==='AbortError')return;playing=null;renderPlayer();render();aviso('Não deu pra tocar','Confira a internet e toque no play de novo.')})}
 function renderPlayer(){const p=$('#player');if(!now){p.style.display='none';return}p.style.display='block';p.style.bottom=jobs.length?'168px':'78px';
- p.innerHTML='<div class="row" style="flex-wrap:nowrap">'+cover(now,42)+'<div style="flex:1;min-width:0"><div class="songT">'+esc(now.title)+'</div><div class="note" id="ptime">0:00 / 0:00</div></div><button class="play" onclick="playSong(\''+now.id+'\')">'+(playing===now.id?'❚❚':'▶')+'</button><button class="mini" onclick="nextSong()">⏭</button><button class="mini" onclick="downloadSong(\''+now.id+'\')">⬇</button><button class="mini" style="color:var(--blue)" onclick="now=null;playing=null;document.getElementById(\'audio\').pause();renderPlayer();render()">✕</button></div><input type="range" min="0" max="100" value="0" style="width:100%" oninput="seek(this.value)">'}
+ p.innerHTML='<div class="row" style="flex-wrap:nowrap">'+cover(now,42)+'<div style="flex:1;min-width:0"><div class="songT">'+esc(now.title)+'</div><div class="note" id="ptime">0:00 / 0:00</div></div><button class="play" onclick="playSong(\''+now.id+'\')">'+(playing===now.id?'❚❚':'▶')+'</button><button class="mini" onclick="nextSong()">⏭</button><button class="mini" '+(baixando?'disabled':'')+' onclick="downloadSong(\''+now.id+'\')">'+(baixando?'Baixando…':'⬇')+'</button><button class="mini" style="color:var(--blue)" onclick="now=null;playing=null;document.getElementById(\'audio\').pause();renderPlayer();render()">✕</button></div><input type="range" min="0" max="100" value="0" style="width:100%" oninput="seek(this.value)">'}
 function seek(v){const a=$('#audio');if(a.duration)a.currentTime=a.duration*v/100}
 function nextSong(){const q=window._queue||songs;const i=q.findIndex(s=>now&&s.id===now.id);if(q[i+1])playSong(q[i+1].id);else aviso('Fim da fila','Não tem próxima música nesta lista.')}
 $('#audio').addEventListener('timeupdate',()=>{const a=$('#audio'),e=document.getElementById('ptime');if(e)e.textContent=fmt(a.currentTime)+' / '+fmt(a.duration||0)});
-$('#audio').addEventListener('ended',()=>{playing=null;nextSong()});
+$('#audio').addEventListener('ended',()=>{if(!playing)return;playing=null;nextSong()});
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 // Baixar de verdade: busca o MP3 e dispara download com nome da música (link direto de outro site só abria no navegador, sem baixar)
 function nomeArquivo(t,ext){return ((t||'musica').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,80)||'musica')+ext}
@@ -247,31 +259,55 @@ function salvarArquivo(blob,nome,tipo){
  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
  // iPhone aberto pela tela inicial: o iOS não deixa baixar direto de dentro do web app; aí abre a folha do sistema pra Salvar em Arquivos
  if(ehIOS()&&standalone&&navigator.canShare&&navigator.canShare({files:[file]})){
-  navigator.share({files:[file],title:nome}).catch(e=>{if(e&&e.name!=='AbortError')botaoSalvar(file,blob,nome)});
+  navigator.share({files:[file],title:nome}).then(()=>aviso('Salvo','"'+nome+'" foi salvo no aparelho.')).catch(e=>{if(e&&e.name!=='AbortError')botaoSalvar(file,blob,nome)});
   return;
  }
  baixarBlob(blob,nome);
+ aviso('Baixado','"'+nome+'" baixou. Confira nos Downloads do celular.');
 }
 function botaoSalvar(file,blob,nome){aviso('Salvar no iPhone','Toque em Salvar e escolha Salvar em Arquivos. A música fica guardada no aparelho.',[{t:'Salvar',fn:()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:nome}).catch(()=>baixarBlob(blob,nome));else baixarBlob(blob,nome)}},{t:'Agora não',cancel:1}])}
+let baixando=false,baixarAbort=null;
+function cancelarBaixar(){if(baixarAbort)baixarAbort.abort()}
 async function baixarUrl(url,nome,tipo){
- modal('<h1 style="text-align:center;font-size:22px">Baixando…</h1><p class="note" style="text-align:center;font-size:15px">'+esc(nome)+'</p>');
- try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();fechar();salvarArquivo(blob,nome,tipo)}
- catch(e){aviso('Não deu pra baixar','Confira a internet e tente de novo. Se continuar, abra a música e use Compartilhar pra salvar.',[{t:'Tentar de novo',fn:()=>baixarUrl(url,nome,tipo)},{t:'Fechar',cancel:1}])}
+ if(baixando)return; // toque repetido nao baixa de novo nem empilha
+ baixando=true;baixarAbort=('AbortController' in window)?new AbortController():null;renderPlayer();
+ modal('<h1 style="text-align:center;font-size:22px">Baixando…</h1><div class="spin"></div><p class="note" style="text-align:center;font-size:15px">'+esc(nome)+'</p><div class="bar" style="height:10px"><i id="dlbar" style="width:0%"></i></div><p class="note" id="dlpct" style="text-align:center;font-size:15px;color:var(--cyan)">Começando…</p><p class="note" style="text-align:center">Aguarde terminar, não precisa apertar de novo.</p><button class="ghost" style="color:var(--mut)" onclick="cancelarBaixar()">Cancelar</button>');
+ try{
+  const r=await fetch(url,baixarAbort?{signal:baixarAbort.signal}:undefined);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const total=Number(r.headers.get('content-length'))||0;let blob;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),partes=[];let feito=0;
+   for(;;){const{done,value}=await rd.read();if(done)break;partes.push(value);feito+=value.length;
+    const b=document.getElementById('dlbar'),t=document.getElementById('dlpct');
+    const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
+    if(total){const pct=Math.min(100,Math.round(feito/total*100));if(b)b.style.width=pct+'%';if(t)t.textContent=pct+'% · '+mb(feito)+' de '+mb(total)}
+    else if(t)t.textContent=mb(feito)+' baixados…'}
+   blob=new Blob(partes,{type:tipo||'application/octet-stream'})}
+  else blob=await r.blob();
+  if(!blob.size)throw new Error('vazio');
+  fechar();salvarArquivo(blob,nome,tipo)}
+ catch(e){
+  if(e&&e.name==='AbortError'){fechar();aviso('Download cancelado','"'+nome+'" não foi baixado. Toque em Baixar quando quiser tentar de novo.')}
+  else aviso('Não deu pra baixar','Confira a internet e tente de novo. Se continuar, abra a música e use Compartilhar pra salvar.',[{t:'Tentar de novo',fn:()=>baixarUrl(url,nome,tipo)},{t:'Fechar',cancel:1}])}
+ finally{baixando=false;baixarAbort=null;renderPlayer()}
 }
 function downloadSong(id){const s=songs.find(x=>x.id===id);if(!s||!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra baixar.');baixarUrl(s.url,nomeArquivo(s.title,'.mp3'),'audio/mpeg')}
 async function shareSong(id){const s=songs.find(x=>x.id===id);if(!s||!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra compartilhar.');
- try{const r=await fetch(s.url);const blob=await r.blob();const nome=nomeArquivo(s.title,'.mp3');const file=new File([blob],nome,{type:'audio/mpeg'});
+ if(baixando)return;baixando=true;renderPlayer();
+ modal('<h1 style="text-align:center;font-size:22px">Preparando…</h1><div class="spin"></div><p class="note" style="text-align:center;font-size:15px">'+esc(s.title||'')+'</p>');
+ try{const r=await fetch(s.url);if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();const nome=nomeArquivo(s.title,'.mp3');const file=new File([blob],nome,{type:'audio/mpeg'});fechar();
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:s.title||'Norte Music'});return}
- }catch(e){if(e&&e.name==='AbortError')return}
- if(navigator.share){try{await navigator.share({title:s.title||'Norte Music',url:s.url});return}catch(e){if(e&&e.name==='AbortError')return}}
- downloadSong(id);
+  if(navigator.share){await navigator.share({title:s.title||'Norte Music',url:s.url});return}
+  salvarArquivo(blob,nome,'audio/mpeg');
+ }catch(e){fechar();if(e&&e.name!=='AbortError')aviso('Não deu pra compartilhar','Confira a internet e tente de novo, ou use Baixar música no menu.')}
+ finally{baixando=false;renderPlayer()}
 }
 // Menu da música (igual ao app, rola até o fim)
 function openMenu(id){menuSong=songs.find(s=>s.id===id);const s=menuSong;
  const mi=(ic,label,fn,cost,color)=>'<button class="mi" style="color:'+(color||'#fff')+'" onclick="'+fn+'"><span style="width:34px;text-align:center">'+ic+'</span>'+label+(cost?'<span class="cost">'+cost+'</span>':'')+'</button>';
  $('#sheetBox').innerHTML='<div class="handle"></div><div class="row" style="flex-wrap:nowrap;margin-bottom:14px">'+cover(s,58)+'<div style="flex:1"><div class="songT" style="font-size:19px">'+esc(s.title)+'</div><div class="note">perfil '+esc(profileName(profileOf(s)))+'</div>'+(s.style?'<div class="note" style="color:var(--cyan)">Estilo: '+esc(s.style)+'</div>':'')+'</div></div>'
  +'<div class="menuCards"><button class="menuCard" onclick="fechar();orgModal(\'pickPlaylist\',\''+s.id+'\')">＋<br>Adicionar à playlist</button><button class="menuCard" onclick="curtir(\''+s.id+'\')">👍<br>'+(liked.includes(s.id)?'Curtido':'Curtir')+'</button><button class="menuCard" onclick="fechar();shareSong(\''+s.id+'\')">↗<br>Compartilhar música</button></div>'
- +'<div class="menuGroup">'+mi('ⓘ','Ver detalhes do clipe musical',"fechar();songDetails('"+s.id+"')")+mi('⬇','Baixar música',"fechar();downloadSong('"+s.id+"')")+mi('🖼','Trocar foto da capa',"trocarCapa('"+s.id+"')")+mi('🎚','Separar voz e playback',"fechar();separar('"+s.id+"')",'10 créditos')+mi('🎬','Criar clipe',"fechar();criarClipe('"+s.id+"')",'17 créditos')+'</div>'
+ +'<div class="menuGroup">'+mi('ⓘ','Ver detalhes do clipe musical',"fechar();songDetails('"+s.id+"')")+mi('⬇',baixando?'Baixando…':'Baixar música',"fechar();downloadSong('"+s.id+"')")+mi('🖼','Trocar foto da capa',"trocarCapa('"+s.id+"')")+mi('🎚','Separar voz e playback',"fechar();separar('"+s.id+"')",'10 créditos')+mi('🎬','Criar clipe',"fechar();criarClipe('"+s.id+"')",'17 créditos')+'</div>'
  +'<div class="menuGroup">'+mi('☰','Adicionar à fila',"fechar();window._queue=[...(window._queue||[]),songs.find(x=>x.id==='"+s.id+"')];aviso('Na fila','Toca depois da atual.')")+mi('◎','Mover para perfil (agora: '+profileName(profileOf(s))+')',"fechar();orgModal('pickProfile','"+s.id+"')")+'</div>'
  +'<div class="menuGroup">'+mi('↻','Reutilize estilos e letras',"reutilizar('"+s.id+"')")+mi('⟳','Remix (fazer cover)',"fechar();remix('"+s.id+"')",'17 créditos')+mi('⊕','Continuar música',"fechar();continuar('"+s.id+"')",'17 créditos')+mi('▤','Registrar letra (site oficial gov.br)',"fechar();openRegister('"+s.id+"')",null,'var(--cyan)')+mi('🎙','Criar Voz',"fechar();showVoiceForm=true;recStep=0;phrase='';voiceConsent=false;go('voz')",'grátis')+mi('★','Gerar Persona (voz desta música)',"persona('"+s.id+"')",'grátis')+mi('🗑','Apagar música',"apagarMusica('"+s.id+"')",null,'var(--blue)')+'</div>'
  +'<button class="whiteBtn" onclick="fechar();playSong(\''+s.id+'\')">▶&nbsp; Tocar música</button><div style="height:40px"></div>';
@@ -355,8 +391,8 @@ async function criarClipe(id){const s=songs.find(x=>x.id===id);if(!s.taskId||!St
  modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><div class="card" style="text-align:center;padding:44px"><div class="songT">Criando seu clipe...</div><p class="note">O servidor está montando o vídeo com a música. Pode levar alguns minutos.</p></div>');
  const res=await runTask({model:'suno-mp4',task_id:s.taskId,audio_id:s.id,author:'Norte Music IA'},'Criando clipe');
  const url=res&&res.pj.output&&res.pj.output.video_url;
- if(url)modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><video src="'+esc(url)+'" controls autoplay style="width:100%;aspect-ratio:16/9;border-radius:18px;background:#000"></video><button class="big" onclick="baixarUrl(\''+esc(url)+'\',nomeArquivo(\''+esc(s.title).replace(/'/g,"\\'")+'\',\'.mp4\'),\'video/mp4\')">⬇ Baixar clipe</button>');
- else aviso('Clipe não ficou pronto','Tente de novo em alguns minutos.')}
+ if(url){pararAudio();playing=null;renderPlayer();render();modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><video src="'+esc(url)+'" controls autoplay style="width:100%;aspect-ratio:16/9;border-radius:18px;background:#000"></video><button class="big" onclick="baixarUrl(\''+esc(url)+'\',nomeArquivo(\''+esc(s.title).replace(/'/g,"\\'")+'\',\'.mp4\'),\'video/mp4\')">⬇ Baixar clipe</button>');
+ }else aviso('Clipe não ficou pronto','Tente de novo em alguns minutos.')}
 // Gravação (Cantar e transformar + voz)
 let mediaRec=null,chunks=[],timer=null;
 async function startRec(onStop){const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=e=>chunks.push(e.data);mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());onStop(new Blob(chunks,{type:mediaRec.mimeType}))};mediaRec.start()}
@@ -370,7 +406,7 @@ async function transformar(){syncForm();const file=transFile||(transBlob?new Fil
 async function startVoiceRec(){try{recSecs=0;recBlob=null;await startRec(b=>{recBlob=b;render()});recording=true;timer=setInterval(()=>{recSecs=Math.min(30,recSecs+1);if(recSecs>=30)stopVoiceRec();render()},1000);render()}catch(e){aviso('Microfone','Permita o microfone pra gravar sua voz.')}}
 function stopVoiceRec(){clearInterval(timer);recording=false;if(mediaRec&&mediaRec.state==='recording')mediaRec.stop();render()}
 function cancelVoiceRec(){clearInterval(timer);recording=false;recBlob=null;recSecs=0;if(mediaRec&&mediaRec.state==='recording')mediaRec.stop();render()}
-function playRec(){if(!recBlob)return;const a=$('#audio');a.src=URL.createObjectURL(recBlob);a.play()}
+function playRec(){if(!recBlob)return;const a=pararAudio();playing=null;now=null;renderPlayer();render();a.src=typeof recBlob==='string'?recBlob:URL.createObjectURL(recBlob);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}
 function pickVoiceFile(inp){const f=inp.files[0];if(!f)return;recBlob=f;recSecs=20;render();aviso('Arquivo carregado','"'+f.name+'" pronto. Ouça e toque na seta pra analisar a voz (usa os primeiros 30s).')}
 function pickVoiceSong(){if(!songs.length)return aviso('Biblioteca vazia','Crie uma música primeiro ou grave cantando aqui.');
  modal('<h1 style="font-size:22px">Usar música da biblioteca ♪</h1><p class="note">Escolha a música pra gerar a Persona/voz a partir dela (primeiros 30s).</p>'+songs.map(s=>'<button class="mi" onclick="persona(\''+s.id+'\')">'+cover(s,44)+'<span style="margin-left:10px">'+esc(s.title)+'<div class="note">'+(s.duration?Math.round(s.duration)+'s':'')+'</div></span></button>').join('')+'<button class="ghost" style="color:var(--mut)" onclick="fechar()">Cancelar</button>')}
