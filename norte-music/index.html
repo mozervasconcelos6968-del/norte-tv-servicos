@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Norte Music IA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07070D">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Norte Music">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07070D;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 :root{--cyan:#00D4FF;--blue:#0077FF;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);--mut:#9C9CAE}
@@ -12,6 +20,9 @@
 .appDl{background:var(--cyan);color:#111;font-weight:900;text-decoration:none;border-radius:18px;padding:11px 16px;white-space:nowrap;font-size:14px}
 .appClose{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px;flex:none}
 @media(max-width:560px){.appBannerIn{flex-wrap:wrap}.appDl{width:100%;text-align:center}}
+.appDl{border:0;cursor:pointer;font-family:inherit}
+.installSteps{margin:12px 0 0;padding-left:22px;line-height:26px;font-size:16px}
+.installSteps b{color:var(--cyan)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;max-width:900px;margin:0 auto}
 .top .l{display:flex;align-items:center;gap:9px}.top img{width:42px;height:42px;border-radius:50%;border:1px solid var(--cyan)}
 .logo{font-size:19px;font-weight:900;letter-spacing:1px}.logo span{color:var(--blue)}
@@ -69,7 +80,8 @@ nav button.on{color:var(--cyan)}nav .ic{font-size:21px}
 label.lab{display:block;font-weight:800;margin:16px 0 8px}
 .switchRow{display:flex;align-items:center;background:var(--card);border-radius:16px;padding:14px;margin-top:16px}
 </style></head><body>
-<div class="appBanner" id="appBanner"><div class="appBannerIn"><img src="logo.png" alt=""><div class="appBannerTx"><b>Baixe o app Norte Music IA</b><span>Melhor no celular, com a mesma conta e créditos. Ou continue usando aqui na web.</span></div><a class="appDl" href="https://is.gd/bv3Bpt">Baixar o app</a><button class="appClose" aria-label="Fechar aviso" onclick="document.getElementById('appBanner').style.display='none'">×</button></div></div>
+<div class="appBanner" id="appBanner" style="display:none"><div class="appBannerIn"><img src="icone-192.png" alt=""><div class="appBannerTx"><b>Instale o Norte Music na tela inicial</b><span>Fica o ícone no celular e abre direto como aplicativo, com a mesma conta e créditos. Ou continue usando aqui na web.</span></div><button class="appDl" id="btnInstalar" type="button">Instalar</button><button class="appClose" aria-label="Fechar aviso" onclick="fecharAvisoInstalar()">×</button></div></div>
+<div class="modal" id="installModal"><div class="mbox"><div class="row between"><h1 style="font-size:22px">Adicionar à tela inicial</h1><button class="mini" onclick="document.getElementById('installModal').style.display='none'">✕ Fechar</button></div><div id="installSteps"></div><button class="big" onclick="document.getElementById('installModal').style.display='none'">Entendi</button></div></div>
 <div class="top"><div class="l"><img src="logo.png" alt=""><div class="logo">NORTE MUSIC <span>IA</span></div></div><button class="credits" id="cred" onclick="go('config')">Entrar</button></div>
 <main id="main"></main>
 <div id="jobs"></div>
@@ -344,4 +356,60 @@ async function sendVoiceStep2(){if(demo()){status='Criando sua voz...';render();
  const out=res&&res.pj.output;const vid=out&&(out.voice_id||(out.result&&out.result.voice_id)||res.id);
  if(res&&vid){try{await api({action:'save_voice',voice_id:vid,voice_name:voiceName})}catch(e){}showVoiceForm=false;recStep=0;phrase='';await refreshMe();aviso('Voz criada!','Ficou selecionada. Na tela Criar você escolhe qual voz usar.')}}catch(e){aviso('Não deu',e.message)}}
 render();if(token)refreshMe();
-</script></body></html>
+</script><script>
+// Widget de instalação (PWA): adicionar à tela inicial, igual ao web app do iPhone.
+(function(){
+  var banner=document.getElementById('appBanner');
+  var btn=document.getElementById('btnInstalar');
+  var promptInstalar=null;
+  var instalado=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  var fechado=false;
+  try{fechado=sessionStorage.getItem('nm_install_fechado')==='1';}catch(e){}
+  if(!instalado&&!fechado)banner.style.display='block';
+  window.fecharAvisoInstalar=function(){
+    banner.style.display='none';
+    try{sessionStorage.setItem('nm_install_fechado','1');}catch(e){}
+  };
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();promptInstalar=e;
+    if(!instalado&&!fechado)banner.style.display='block';
+  });
+  window.addEventListener('appinstalled',function(){
+    promptInstalar=null;banner.style.display='none';
+  });
+  function ehIOS(){
+    return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  }
+  function mostrarPassos(){
+    var html;
+    if(ehIOS()){
+      html='<p class="note">No iPhone ou iPad (Safari):</p><ol class="installSteps">'
+        +'<li>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima).</li>'
+        +'<li>Toque em <b>Adicionar à Tela de Início</b>.</li>'
+        +'<li>Toque em <b>Adicionar</b>. O ícone do Norte Music fica na tela inicial.</li></ol>';
+    }else{
+      html='<p class="note">No Android (Chrome):</p><ol class="installSteps">'
+        +'<li>Toque no menu <b>⋮</b> do navegador (canto de cima).</li>'
+        +'<li>Toque em <b>Instalar aplicativo</b> (ou “Adicionar à tela inicial”).</li>'
+        +'<li>Confirme em <b>Instalar</b>. O ícone do Norte Music fica na tela inicial.</li></ol>';
+    }
+    document.getElementById('installSteps').innerHTML=html;
+    document.getElementById('installModal').style.display='flex';
+  }
+  btn.addEventListener('click',async function(){
+    if(promptInstalar){
+      promptInstalar.prompt();
+      try{await promptInstalar.userChoice;}catch(e){}
+      promptInstalar=null;
+    }else{
+      mostrarPassos();
+    }
+  });
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body></html>

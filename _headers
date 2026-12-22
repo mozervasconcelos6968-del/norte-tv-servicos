@@ -42,3 +42,12 @@
   Cache-Control: no-cache
   Content-Type: application/manifest+json
   X-Robots-Tag: noindex, nofollow
+/norte-music/
+  Cache-Control: no-cache
+/norte-music/index.html
+  Cache-Control: no-cache
+/norte-music/sw.js
+  Cache-Control: no-cache
+/norte-music/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
