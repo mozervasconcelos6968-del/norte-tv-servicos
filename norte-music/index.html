@@ -238,12 +238,39 @@ function nextSong(){const q=window._queue||songs;const i=q.findIndex(s=>now&&s.i
 $('#audio').addEventListener('timeupdate',()=>{const a=$('#audio'),e=document.getElementById('ptime');if(e)e.textContent=fmt(a.currentTime)+' / '+fmt(a.duration||0)});
 $('#audio').addEventListener('ended',()=>{playing=null;nextSong()});
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function downloadSong(id){const s=songs.find(x=>x.id===id);if(!s||!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra baixar.');const a=document.createElement('a');a.href=s.url;a.download=(s.title||'musica')+'.mp3';a.click()}
+// Baixar de verdade: busca o MP3 e dispara download com nome da música (link direto de outro site só abria no navegador, sem baixar)
+function nomeArquivo(t,ext){return ((t||'musica').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,80)||'musica')+ext}
+function baixarBlob(blob,nome){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function ehIOS(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function salvarArquivo(blob,nome,tipo){
+ const file=new File([blob],nome,{type:tipo});
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ // iPhone aberto pela tela inicial: o iOS não deixa baixar direto de dentro do web app; aí abre a folha do sistema pra Salvar em Arquivos
+ if(ehIOS()&&standalone&&navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:nome}).catch(e=>{if(e&&e.name!=='AbortError')botaoSalvar(file,blob,nome)});
+  return;
+ }
+ baixarBlob(blob,nome);
+}
+function botaoSalvar(file,blob,nome){aviso('Salvar no iPhone','Toque em Salvar e escolha Salvar em Arquivos. A música fica guardada no aparelho.',[{t:'Salvar',fn:()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:nome}).catch(()=>baixarBlob(blob,nome));else baixarBlob(blob,nome)}},{t:'Agora não',cancel:1}])}
+async function baixarUrl(url,nome,tipo){
+ modal('<h1 style="text-align:center;font-size:22px">Baixando…</h1><p class="note" style="text-align:center;font-size:15px">'+esc(nome)+'</p>');
+ try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();fechar();salvarArquivo(blob,nome,tipo)}
+ catch(e){aviso('Não deu pra baixar','Confira a internet e tente de novo. Se continuar, abra a música e use Compartilhar pra salvar.',[{t:'Tentar de novo',fn:()=>baixarUrl(url,nome,tipo)},{t:'Fechar',cancel:1}])}
+}
+function downloadSong(id){const s=songs.find(x=>x.id===id);if(!s||!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra baixar.');baixarUrl(s.url,nomeArquivo(s.title,'.mp3'),'audio/mpeg')}
+async function shareSong(id){const s=songs.find(x=>x.id===id);if(!s||!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra compartilhar.');
+ try{const r=await fetch(s.url);const blob=await r.blob();const nome=nomeArquivo(s.title,'.mp3');const file=new File([blob],nome,{type:'audio/mpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:s.title||'Norte Music'});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ if(navigator.share){try{await navigator.share({title:s.title||'Norte Music',url:s.url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ downloadSong(id);
+}
 // Menu da música (igual ao app, rola até o fim)
 function openMenu(id){menuSong=songs.find(s=>s.id===id);const s=menuSong;
  const mi=(ic,label,fn,cost,color)=>'<button class="mi" style="color:'+(color||'#fff')+'" onclick="'+fn+'"><span style="width:34px;text-align:center">'+ic+'</span>'+label+(cost?'<span class="cost">'+cost+'</span>':'')+'</button>';
  $('#sheetBox').innerHTML='<div class="handle"></div><div class="row" style="flex-wrap:nowrap;margin-bottom:14px">'+cover(s,58)+'<div style="flex:1"><div class="songT" style="font-size:19px">'+esc(s.title)+'</div><div class="note">perfil '+esc(profileName(profileOf(s)))+'</div>'+(s.style?'<div class="note" style="color:var(--cyan)">Estilo: '+esc(s.style)+'</div>':'')+'</div></div>'
- +'<div class="menuCards"><button class="menuCard" onclick="fechar();orgModal(\'pickPlaylist\',\''+s.id+'\')">＋<br>Adicionar à playlist</button><button class="menuCard" onclick="curtir(\''+s.id+'\')">👍<br>'+(liked.includes(s.id)?'Curtido':'Curtir')+'</button><button class="menuCard" onclick="fechar();downloadSong(\''+s.id+'\')">↗<br>Compartilhar música</button></div>'
+ +'<div class="menuCards"><button class="menuCard" onclick="fechar();orgModal(\'pickPlaylist\',\''+s.id+'\')">＋<br>Adicionar à playlist</button><button class="menuCard" onclick="curtir(\''+s.id+'\')">👍<br>'+(liked.includes(s.id)?'Curtido':'Curtir')+'</button><button class="menuCard" onclick="fechar();shareSong(\''+s.id+'\')">↗<br>Compartilhar música</button></div>'
  +'<div class="menuGroup">'+mi('ⓘ','Ver detalhes do clipe musical',"fechar();songDetails('"+s.id+"')")+mi('⬇','Baixar música',"fechar();downloadSong('"+s.id+"')")+mi('🖼','Trocar foto da capa',"trocarCapa('"+s.id+"')")+mi('🎚','Separar voz e playback',"fechar();separar('"+s.id+"')",'10 créditos')+mi('🎬','Criar clipe',"fechar();criarClipe('"+s.id+"')",'17 créditos')+'</div>'
  +'<div class="menuGroup">'+mi('☰','Adicionar à fila',"fechar();window._queue=[...(window._queue||[]),songs.find(x=>x.id==='"+s.id+"')];aviso('Na fila','Toca depois da atual.')")+mi('◎','Mover para perfil (agora: '+profileName(profileOf(s))+')',"fechar();orgModal('pickProfile','"+s.id+"')")+'</div>'
  +'<div class="menuGroup">'+mi('↻','Reutilize estilos e letras',"reutilizar('"+s.id+"')")+mi('⟳','Remix (fazer cover)',"fechar();remix('"+s.id+"')",'17 créditos')+mi('⊕','Continuar música',"fechar();continuar('"+s.id+"')",'17 créditos')+mi('▤','Registrar letra (site oficial gov.br)',"fechar();openRegister('"+s.id+"')",null,'var(--cyan)')+mi('🎙','Criar Voz',"fechar();showVoiceForm=true;recStep=0;phrase='';voiceConsent=false;go('voz')",'grátis')+mi('★','Gerar Persona (voz desta música)',"persona('"+s.id+"')",'grátis')+mi('🗑','Apagar música',"apagarMusica('"+s.id+"')",null,'var(--blue)')+'</div>'
@@ -328,7 +355,7 @@ async function criarClipe(id){const s=songs.find(x=>x.id===id);if(!s.taskId||!St
  modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><div class="card" style="text-align:center;padding:44px"><div class="songT">Criando seu clipe...</div><p class="note">O servidor está montando o vídeo com a música. Pode levar alguns minutos.</p></div>');
  const res=await runTask({model:'suno-mp4',task_id:s.taskId,audio_id:s.id,author:'Norte Music IA'},'Criando clipe');
  const url=res&&res.pj.output&&res.pj.output.video_url;
- if(url)modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><video src="'+esc(url)+'" controls autoplay style="width:100%;aspect-ratio:16/9;border-radius:18px;background:#000"></video><a class="big" style="display:block;text-align:center;text-decoration:none" href="'+esc(url)+'" download>⬇ Baixar clipe</a>');
+ if(url)modal('<div class="row between"><h1>Clipe 🎬</h1><button class="mini" style="color:var(--blue)" onclick="fechar()">✕ Fechar</button></div><div class="songT" style="font-size:18px;margin-bottom:12px">'+esc(s.title)+'</div><video src="'+esc(url)+'" controls autoplay style="width:100%;aspect-ratio:16/9;border-radius:18px;background:#000"></video><button class="big" onclick="baixarUrl(\''+esc(url)+'\',nomeArquivo(\''+esc(s.title).replace(/'/g,"\\'")+'\',\'.mp4\'),\'video/mp4\')">⬇ Baixar clipe</button>');
  else aviso('Clipe não ficou pronto','Tente de novo em alguns minutos.')}
 // Gravação (Cantar e transformar + voz)
 let mediaRec=null,chunks=[],timer=null;
