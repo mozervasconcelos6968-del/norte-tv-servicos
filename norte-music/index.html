@@ -295,7 +295,13 @@ async function runTask(body,label){const id=newId('job');jobs=[{id,label,pct:4,s
   const j=await api({action:'task',body});if(typeof j.credits==='number'){credits=j.credits;renderNav()}const tid=j.id||j.task_id;
   for(let i=0;i<180;i++){await new Promise(r=>setTimeout(r,5000));const r=await fetch(BACKEND+'?action=task&id='+tid,{headers:{Authorization:'Bearer '+token}});const pj=await r.json();
    if(pj.status==='failed')throw new Error((pj.error&&pj.error.message)||'Falhou');
-   if(pj.status==='completed'){jobs=jobs.map(x=>x.id===id?{...x,pct:100,state:'pronta'}:x);renderJobs();setTimeout(()=>{jobs=jobs.filter(x=>x.id!==id);renderJobs()},3500);await refreshMe();return{id:tid,pj}}
+   if(pj.status==='completed'){jobs=jobs.map(x=>x.id===id?{...x,pct:100,state:'pronta'}:x);renderJobs();setTimeout(()=>{jobs=jobs.filter(x=>x.id!==id);renderJobs()},3500);
+    // Salva as faixas prontas na biblioteca (igual ao app). Sem isto a música
+    // criada na web sumia: refreshMe só lê o que está salvo no servidor.
+    try{const tracks=(pj.output&&pj.output.tracks)||[];const fb=(label.split(': ').slice(1).join(': ')||'Minha música');
+     const news=tracks.filter(t=>t.url).map((t,idx)=>({id:t.id||tid+'-'+idx,url:t.url,title:t.label?(fb+' ('+(t.label==='Vocals'?'Voz':t.label==='Instrumental'?'Playback':t.label)+')'):(t.title||fb),image:t.image_url||null,lyrics:t.lyrics||'',style:t.style||'',duration:t.duration||null,taskId:tid,version:version||null}));
+     if(news.length)await api({action:'save_songs',songs:news})}catch(e){}
+    await refreshMe();return{id:tid,pj}}
    jobs=jobs.map(x=>x.id===id?{...x,pct:Math.min(92,8+Math.round(i*2.4))}:x);renderJobs()}
   throw new Error('Tempo esgotado')}catch(e){jobs=jobs.map(x=>x.id===id?{...x,state:'falhou'}:x);renderJobs();setTimeout(()=>{jobs=jobs.filter(x=>x.id!==id);renderJobs();render()},7000);aviso('Não deu',e.message);return null}}
 function effStyle(){const t=tempo==='lenta'?', slow tempo 70-85 BPM, calm, gentle and emotional':tempo==='rapida'?', fast tempo 125-140 BPM, energetic and danceable':'';const d=gender==='d'?', duet with male and female vocals alternating verses, harmonizing together on the chorus':'';return style.trim()?style.trim()+t+d:((tempo||gender==='d')?'pop'+t+d:'')}
@@ -382,7 +388,7 @@ render();if(token)refreshMe();
   function mostrarPassos(){
     var html;
     if(ehIOS()){
-      html='<p class="note">No iPhone ou iPad (Safari):</p><ol class="installSteps">'
+      html='<p class="note">No iPhone ou iPad, pelo Safari (se abriu pelo WhatsApp, toque nos três pontinhos e escolha <b>Abrir no Safari</b> primeiro):</p><ol class="installSteps">'
         +'<li>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima).</li>'
         +'<li>Toque em <b>Adicionar à Tela de Início</b>.</li>'
         +'<li>Toque em <b>Adicionar</b>. O ícone do Norte Music fica na tela inicial.</li></ol>';
