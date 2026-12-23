@@ -61,8 +61,8 @@ nav button.on{color:var(--cyan)}nav .ic{font-size:21px}
 .bar{height:7px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--cyan)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:30;padding:22px}
 .mbox{background:#16161E;border:1px solid var(--cyan);border-radius:26px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
-.sheetModal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;z-index:30}
-.sheetBox{background:rgba(18,18,28,.98);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:16px;width:100%;max-width:900px;margin:0 auto;height:90%;overflow:auto}
+.sheetModal{position:fixed;inset:0;height:100dvh;background:rgba(0,0,0,.65);display:none;align-items:flex-end;z-index:30}
+.sheetBox{background:rgba(18,18,28,.98);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:16px;padding-bottom:calc(28px + env(safe-area-inset-bottom));width:100%;max-width:900px;margin:0 auto;height:92dvh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .handle{width:44px;height:5px;border-radius:3px;background:#3A3A46;margin:0 auto 14px}
 .menuCards{display:flex;gap:8px}.menuCard{flex:1;background:var(--card2);border-radius:18px;padding:12px 6px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;border:0;color:#fff}
 .menuGroup{background:var(--card);border-radius:20px;padding:6px 12px;margin-top:12px}
@@ -311,7 +311,7 @@ function openMenu(id){menuSong=songs.find(s=>s.id===id);const s=menuSong;
  +'<div class="menuGroup">'+mi('☰','Adicionar à fila',"fechar();window._queue=[...(window._queue||[]),songs.find(x=>x.id==='"+s.id+"')];aviso('Na fila','Toca depois da atual.')")+mi('◎','Mover para perfil (agora: '+profileName(profileOf(s))+')',"fechar();orgModal('pickProfile','"+s.id+"')")+'</div>'
  +'<div class="menuGroup">'+mi('↻','Reutilize estilos e letras',"reutilizar('"+s.id+"')")+mi('⟳','Remix (fazer cover)',"fechar();remix('"+s.id+"')",'17 créditos')+mi('⊕','Continuar música',"fechar();continuar('"+s.id+"')",'17 créditos')+mi('▤','Registrar letra (site oficial gov.br)',"fechar();openRegister('"+s.id+"')",null,'var(--cyan)')+mi('🎙','Criar Voz',"fechar();showVoiceForm=true;recStep=0;phrase='';voiceConsent=false;go('voz')",'grátis')+mi('★','Gerar Persona (voz desta música)',"persona('"+s.id+"')",'grátis')+mi('🗑','Apagar música',"apagarMusica('"+s.id+"')",null,'var(--blue)')+'</div>'
  +'<button class="whiteBtn" onclick="fechar();playSong(\''+s.id+'\')">▶&nbsp; Tocar música</button><div style="height:40px"></div>';
- $('#sheetModal').style.display='flex'}
+ $('#sheetModal').style.display='flex';$('#sheetBox').scrollTop=0}
 function curtir(id){saveOrg({liked:liked.includes(id)?liked.filter(i=>i!==id):[...liked,id]});openMenu(id)}
 function reutilizar(id){const s=songs.find(x=>x.id===id);fechar();title=s.title;lyrics=s.lyrics||'';style=s.style||'';mode='letra';go('criar')}
 function apagarMusica(id){const s=songs.find(x=>x.id===id);fechar();confirmDel('Apagar música','Apagar "'+s.title+'" de vez? Ela sai da biblioteca e das playlists.',async()=>{songs=songs.filter(x=>x.id!==id);const sp={...songProfiles};delete sp[id];await saveOrg({playlists:playlists.map(p=>({...p,songIds:p.songIds.filter(i=>i!==id)})),songProfiles:sp,liked:liked.filter(i=>i!==id)});if(token)try{await api({action:'delete_song',id})}catch(e){}render()})}
