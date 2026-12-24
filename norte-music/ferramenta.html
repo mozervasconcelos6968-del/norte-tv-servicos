@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capa e vídeo curto — Norte Music IA</title>
+<style>body{margin:0;background:#07070D;color:#fff;font-family:system-ui,sans-serif;padding:20px}main{max-width:520px;margin:auto}h1{font-size:24px;text-align:center}.note{color:#9C9CAE;text-align:center;line-height:1.5}button{width:100%;padding:16px;border:0;border-radius:16px;font-size:16px;font-weight:800;margin-top:12px;background:#00D4FF;color:#06121A}button.ghost{background:rgba(255,255,255,.08);color:#00D4FF}img,video{width:100%;border-radius:18px;margin-top:14px;background:#000}.bar{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:#00D4FF}.spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.15);border-top-color:#00D4FF;border-radius:50%;margin:18px auto;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head>
+<body><main><h1 id="titulo">Capa automática</h1><p class="note" id="sub">Gerado no aparelho, sem gastar crédito do motor.</p><div id="area"><div class="spin"></div></div><div id="acoes"></div></main>
+<script>
+const q=new URLSearchParams(location.search);
+const SONG={title:q.get('t')||'Minha música',style:q.get('estilo')||'',url:q.get('u')||'',image:q.get('img')||''};
+const MODO=q.get('modo')||'capa';
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nomeArquivo(nome,ext){return String(nome||'musica').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,80)+ext}
+function baixarBlob(blob,nome){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function modal(html){document.getElementById('area').innerHTML=html;document.getElementById('acoes').innerHTML=''}
+function aviso(t,m,btns){modal('<h1>'+esc(t)+'</h1><p class="note">'+esc(m)+'</p>');const a=document.getElementById('acoes');(btns||[{t:'Entendi'}]).forEach(b=>{const btn=document.createElement('button');btn.textContent=b.t;if(b.cancel)btn.className='ghost';btn.onclick=()=>{if(b.fn)b.fn()};a.appendChild(btn)})}
+// Capa automática + vídeo curto: gerados no aparelho (canvas), sem gastar crédito do motor
+function paletaCapa(s){const pal=[['#3B1D5E','#FF4D7E'],['#0A2A5E','#F0B93E'],['#123B2A','#2EE6A8'],['#4A1608','#FF8A3D'],['#1B2A6B','#4DC9FF'],['#062A3A','#00D4FF']];const seed=String(s.title||'m').split('').reduce((a,c)=>a+c.charCodeAt(0),0);return pal[seed%pal.length]}
+function quebraTexto(ctx,texto,max){const palavras=String(texto||'').split(/\s+/);const linhas=[];let atual='';for(const w of palavras){const t=atual?atual+' '+w:w;if(ctx.measureText(t).width>max&&atual){linhas.push(atual);atual=w}else atual=t}if(atual)linhas.push(atual);return linhas.slice(0,4)}
+async function desenharCapa(s,W,H,tAnim,analyser){
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const[bg,fg]=paletaCapa(s);
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,bg);g.addColorStop(1,'#07070D');x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(s.image){try{const img=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=s.image});const lado=Math.min(img.width,img.height);x.globalAlpha=.55;x.drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,W,H);x.globalAlpha=1;const g2=x.createLinearGradient(0,H*.35,0,H);g2.addColorStop(0,'rgba(7,7,13,0)');g2.addColorStop(1,'rgba(7,7,13,.92)');x.fillStyle=g2;x.fillRect(0,0,W,H)}catch(e){}}
+ x.fillStyle=fg;x.globalAlpha=.35;x.beginPath();x.arc(W*.88,H*.10,W*.42,0,7);x.fill();x.globalAlpha=.18;x.beginPath();x.arc(W*.05,H*.92,W*.5,0,7);x.fill();x.globalAlpha=1;
+ // equalizador
+ const barras=24,bw=W*.72/barras;let dados=null;if(analyser){dados=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(dados)}
+ for(let i=0;i<barras;i++){const v=dados?dados[Math.floor(i/barras*dados.length*.7)]/255:(.35+.3*Math.sin((tAnim||0)/280+i*.7));const bh=H*.05+Math.abs(v)*H*.13;x.fillStyle=i%3?fg:'#FFFFFF';x.globalAlpha=.9;const bx=W*.14+i*bw;x.beginPath();x.roundRect(bx,H*.46-bh/2,bw*.55,bh,bw*.27);x.fill()}
+ x.globalAlpha=1;x.textAlign='center';
+ x.fillStyle=fg;x.font='800 '+Math.round(W*.038)+'px system-ui,sans-serif';x.fillText('NORTE MUSIC IA',W/2,H*.14);
+ x.fillStyle='#FFFFFF';x.font='900 '+Math.round(W*.085)+'px system-ui,sans-serif';
+ const linhas=quebraTexto(x,s.title||'Minha música',W*.84);linhas.forEach((l,i)=>x.fillText(l,W/2,H*.62+i*W*.105));
+ if(s.style){x.fillStyle=fg;x.font='700 '+Math.round(W*.04)+'px system-ui,sans-serif';quebraTexto(x,s.style,W*.8).slice(0,2).forEach((l,i)=>x.fillText(l,W/2,H*.62+linhas.length*W*.105+W*.02+i*W*.055))}
+ x.fillStyle='rgba(255,255,255,.75)';x.font='600 '+Math.round(W*.034)+'px system-ui,sans-serif';x.fillText('nortecoders.com.br/norte-music',W/2,H*.94);
+ return c}
+async function videoCurto(id){const s=SONG;if(!s.url)return aviso('Sem áudio','Esta música ainda não tem MP3 pra fazer o vídeo.');
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return aviso('Aparelho sem suporte','Este navegador não grava vídeo aqui. Abra a versão web no Chrome do Android ou baixe a capa e a música separadas.');
+ modal('<h1 style="text-align:center;font-size:22px">Vídeo curto</h1><div class="spin"></div><p class="note" style="text-align:center">Preparando 15 segundos verticais pra WhatsApp/Instagram, sem gastar crédito…</p><div class="bar" style="height:10px"><i id="vbar" style="width:0%"></i></div><p class="note" id="vpct" style="text-align:center;color:var(--cyan)">Baixando o áudio…</p>');
+ try{
+  const r=await fetch(s.url);if(!r.ok)throw new Error('HTTP '+r.status);const buf=await r.arrayBuffer();
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const audioBuf=await ac.decodeAudioData(buf);
+  const dur=Math.min(15,audioBuf.duration);const inicio=audioBuf.duration>60?30:0;
+  const base=await desenharCapa(s,720,1280,0,null);const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
+  const src=ac.createBufferSource();src.buffer=audioBuf;const an=ac.createAnalyser();an.fftSize=256;const dest=ac.createMediaStreamDestination();
+  src.connect(an);an.connect(dest); // só pro vídeo, sem tocar alto no aparelho
+  const stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:3500000,audioBitsPerSecond:128000}:undefined);
+  const partes=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
+  const fim=new Promise(res=>rec.onstop=res);const t0=performance.now();
+  const desenha=async()=>{const t=(performance.now()-t0)/1000;const fr=await desenharCapa(s,720,1280,performance.now(),an);x.drawImage(fr,0,0);
+   x.fillStyle='rgba(255,255,255,.25)';x.fillRect(60,1210,600,8);x.fillStyle='#00D4FF';x.fillRect(60,1210,600*Math.min(1,t/dur),8);
+   const b=document.getElementById('vbar');if(b)b.style.width=Math.round(Math.min(1,t/dur)*100)+'%';
+   const p=document.getElementById('vpct');if(p)p.textContent='Gravando… '+Math.ceil(dur-t)+'s';
+   if(t<dur&&rec.state==='recording')requestAnimationFrame(desenha)};
+  rec.start(250);src.start(0,inicio,dur);desenha();
+  await new Promise(res=>setTimeout(res,dur*1000+350));try{src.stop()}catch(e){}if(rec.state!=='inactive')rec.stop();await fim;ac.close();
+  const tipo=(rec.mimeType||mime||'video/webm').split(';')[0];const ext=tipo.includes('mp4')?'.mp4':'.webm';
+  const blob=new Blob(partes,{type:tipo});const nome=nomeArquivo((s.title||'musica')+'-video-curto',ext);window._videoBlob=blob;window._videoNome=nome;
+  const url=URL.createObjectURL(blob);
+  modal('<h1 style="text-align:center;font-size:22px">Vídeo curto pronto</h1><video src="'+url+'" controls playsinline style="width:100%;max-height:55vh;border-radius:18px;background:#000;margin:12px 0"></video><p class="note" style="text-align:center">15 segundos, vertical, sem gastar crédito.'+(ext==='.webm'?' Neste aparelho saiu em WebM; se o WhatsApp não aceitar, baixe e converta ou tente no Chrome atualizado.':'')+'</p><button class="big" onclick="compartilharVideo()">Compartilhar / baixar vídeo</button><button class="ghost" onclick="fechar()">Fechar</button>');
+ }catch(e){aviso('Não deu pra fazer o vídeo','Confira a internet e tente de novo. A capa automática continua grátis no menu da música.',[{t:'Tentar de novo',fn:()=>videoCurto()},{t:'Fechar',cancel:1}])}}
+async function compartilharVideo(){const blob=window._videoBlob,nome=window._videoNome;if(!blob)return;const file=new File([blob],nome,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nome});return}catch(e){if(e&&e.name==='AbortError')return}}
+ baixarBlob(blob,nome)}
+
+
+async function baixarCapa(){const c=window._capaCanvas;if(!c)return;c.toBlob(async blob=>{const nome=nomeArquivo(SONG.title+'-capa','.png');const file=new File([blob],nome,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:SONG.title});return}catch(e){if(e&&e.name==='AbortError')return}}baixarBlob(blob,nome)},'image/png')}
+async function iniciar(){
+ document.getElementById('titulo').textContent=MODO==='video'?'Vídeo curto':'Capa automática';
+ if(MODO==='video'){videoCurto();return}
+ try{const c=await desenharCapa(SONG,1080,1080,0,null);window._capaCanvas=c;
+  modal('<img src="'+c.toDataURL('image/jpeg',.9)+'" alt="Capa da música">');
+  document.getElementById('acoes').innerHTML='<button onclick="baixarCapa()">Baixar / compartilhar capa</button><button class="ghost" onclick="location.search=\'?modo=video&t=\'+encodeURIComponent(SONG.title)+\'&estilo=\'+encodeURIComponent(SONG.style)+\'&u=\'+encodeURIComponent(SONG.url)+\'&img=\'+encodeURIComponent(SONG.image)">Fazer vídeo curto (WhatsApp/Instagram)</button>';
+ }catch(e){aviso('Não deu pra gerar a capa','Volte ao app e tente de novo.')}}
+iniciar();
+</script></body></html>
