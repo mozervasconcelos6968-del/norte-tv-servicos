@@ -1,0 +1,10 @@
+{
+  "name": "Norte Coders TV",
+  "version": "1.0.0",
+  "parameter": "content:{PREFIX}{SERVER}/msx/apps.json",
+  "welcome": "none",
+  "launcher": {
+    "icon": "play-circle-outline",
+    "color": "msx-black-soft"
+  }
+}
