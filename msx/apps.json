@@ -1,0 +1,28 @@
+{
+  "name": "Norte Coders TV",
+  "version": "1.0.0",
+  "headline": "Escolha o aplicativo",
+  "type": "pages",
+  "template": {
+    "type": "separate",
+    "layout": "0,0,3,2"
+  },
+  "items": [
+    {
+      "label": "Norte Play",
+      "action": "link:https://nortecoders.com.br/norte-play/",
+      "selection": {
+        "headline": "Norte Play",
+        "text": "Aperte OK para abrir."
+      }
+    },
+    {
+      "label": "Norte Vision",
+      "action": "link:https://nortecoders.com.br/norte-vision-tv/",
+      "selection": {
+        "headline": "Norte Vision",
+        "text": "Aperte OK para abrir."
+      }
+    }
+  ]
+}
